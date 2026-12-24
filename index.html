@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skor Malam: live score dan jadwal bola</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#d9dbd6;--shell:#eef0ec;--card:#fff;--ink:#1d211a;--mute:#7b8075;--line:#e1e4dc;--olive:#5f7a2e;--soft:#dde5cc;--blue:#3d63c9}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10130d;--shell:#1a1e16;--card:#242a1f;--ink:#eff3e8;--mute:#9da493;--line:#353d2d;--olive:#91ad52;--soft:#313b24;--blue:#7d9cf0}}
@@ -74,7 +74,7 @@ footer{padding:6px 0 0}
 .tag{position:absolute;right:-12px;top:-5px;font-size:.7rem;white-space:nowrap}
 .pl span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #squad p{position:absolute;inset:40% 10% auto;text-align:center;color:#fff}
-.court.lineup .pitch,.court.lineup .cam,.court.lineup .board{display:none}
+.court.lineup .pitch,.court.lineup .cam{display:none}
 @media(min-width:1101px) and (min-height:650px){main.tall{grid-template-rows:minmax(0,4fr) minmax(0,1fr)}}
 @media(max-width:700px){.court.lineup{height:720px}
 #squad{background:repeating-linear-gradient(#4f7a31 0 10%,#476f2c 10% 20%)}
@@ -88,6 +88,18 @@ footer{padding:6px 0 0}
 .club img{width:44px;height:44px;background:#fff;border-radius:50%;padding:4px}
 .club b{font-size:1.8rem;line-height:1}
 @media(max-width:700px){.club,.club.h,.club.a{left:auto;right:4px;transform:none}.club.a{top:auto;bottom:4px}.club img{width:32px;height:32px}.club b{font-size:1.3rem}}
+.board{background:none;backdrop-filter:none;padding:0;text-align:center;color:#fff;z-index:4}
+.board small{display:inline-block;background:#000a;border-radius:6px;padding:0 8px;margin-bottom:4px}
+.tv{display:grid;grid-template-columns:48px minmax(0,105px) 92px minmax(0,105px) 48px;grid-template-rows:44px 36px;justify-content:center;font:700 26px/1 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tv>div{display:grid;place-items:center}
+.cap{background:var(--c)}.cap.h{border-radius:30px 0 0 30px}.cap.a{border-radius:0 30px 30px 0}
+.tv .cap img{width:36px;height:36px;background:#fff;border-radius:50%;padding:3px}
+.nm{background:#fff;color:#6b0a3c;position:relative}
+.nm::before{content:"";position:absolute;top:0;bottom:0;width:7px;background:#fff;clip-path:polygon(100% 0,0 12.5%,100% 25%,0 37.5%,100% 50%,0 62.5%,100% 75%,0 87.5%,100% 100%)}
+.nm.h::before{right:100%}.nm.a::before{left:100%;transform:scaleX(-1)}
+.sc{background:#6b0a3c;color:#ffc933;font-size:30px}
+.tm{grid-column:3;grid-row:2;background:#ffc933;color:#6b0a3c;white-space:nowrap}
+#squad{inset:54px 8px 112px}
 </style>
 </head>
 <body>
@@ -242,9 +254,7 @@ function team11(r){
   // pakai angka formasi resmi hanya jika datanya lengkap
   const official=gk.length===1&&out.length===10&&nums.length>1&&nums.reduce((a,b)=>a+b,0)===10;
   if(official){let at=0;lines=[gk,...nums.map(n=>out.slice(at,at+=n))];}
-  const m=matches.find(x=>x.id===openId),c=home?m.home:m.away;
-  const club=`<div class="club ${home?'h':'a'}">${logo(c)}<b>${m.state==='pre'||off(m)?'–':esc(c.score)}</b></div>`;
-  const tag=club+`<div class="form ${home?'h':'a'}">${esc(r.team.abbreviation||r.team.displayName)} ${official?nums.join('-'):t('(estimated)','(perkiraan)')}</div>`;
+  const tag=`<div class="form ${home?'h':'a'}">${esc(r.team.abbreviation||r.team.displayName)} ${official?nums.join('-'):t('(estimated)','(perkiraan)')}</div>`;
   return tag+lines.map((line,i)=>{
     const d=6+i*(38/Math.max(1,lines.length-1)),list=[...line].sort((a,b)=>a.s-b.s);
     return list.map(({p},j)=>{
@@ -268,7 +278,11 @@ function renderDetail(){
   drawSquad();
   const m=matches.find(x=>x.id===openId);
   if(!m){$('board').textContent=t('Loading…','Memuat…');$('detail').innerHTML='';return;}
-  $('board').innerHTML=`<div>${LEAGUES[m.code][0]} ${esc(info?.gameInfo?.venue?.fullName)}</div>${duel(m)}`;
+  const col=c=>/^[0-9a-f]{6}$/i.test(c.team.color||'')?'#'+c.team.color:'#8a1650';
+  const cap=(c,k)=>`<div class="cap ${k}" style="--c:${col(c)}">${logo(c)}</div>`;
+  const name=(c,k)=>`<div class="nm ${k}" title="${esc(c.team.displayName)}">${esc(c.team.abbreviation||c.team.shortDisplayName)}</div>`;
+  const time=m.state==='post'&&!off(m)?'FT':label(m);
+  $('board').innerHTML=`<small>${LEAGUES[m.code][0]} ${esc(info?.gameInfo?.venue?.fullName)}</small><div class="tv">${cap(m.home,'h')}${name(m.home,'h')}<div class="sc">${m.state==='pre'||off(m)?'vs':esc(m.home.score)+'–'+esc(m.away.score)}</div>${name(m.away,'a')}${cap(m.away,'a')}<div class="tm">${time}</div></div>`;
   const content=info?{stats:()=>stats(m),lineup,events}[tab]():'';
   $('detail').innerHTML=`<nav>${Object.entries({stats:t('Stats','Statistik'),lineup:t('Lineups','Pemain'),events:t('Events','Kejadian')}).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${v}</button>`).join('')}</nav>${content||`<p class="empty">${m.state==='pre'?t('The match has not started. Data appears after kickoff. Open Results to see stats for finished matches.','Pertandingan belum dimulai. Data muncul setelah kickoff. Pilih tab Hasil untuk melihat statistik laga yang sudah selesai.'):info?t('No data for this match.','Data belum tersedia untuk pertandingan ini.'):t('Loading data…','Memuat data…')}</p>`}`;
 }
