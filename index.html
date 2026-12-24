@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -62,12 +62,30 @@ aside>*{flex-shrink:0}
 .right{min-height:0;overflow:auto}
 footer{padding:6px 0 0}
 }
+.row{grid-template-columns:minmax(0,1fr) 40px 70px 40px minmax(0,1fr);gap:5px;padding:8px}
+.row img{width:40px;height:40px}
+.duel img{width:52px;height:52px}
+.mode{position:absolute;top:10px;left:10px;z-index:3;display:flex;gap:4px}
+#squad{position:absolute;inset:54px 8px 8px;border-radius:12px;background:repeating-linear-gradient(90deg,#4f7a31 0 10%,#476f2c 10% 20%);border:2px solid #fff9}
+#squad::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid #fff7}
+.pl{position:absolute;left:var(--d);top:var(--l);transform:translate(-50%,-50%);width:64px;text-align:center;color:#fff;font-size:.66rem;line-height:1.15;text-shadow:0 1px 3px #000}
+.face{position:relative;width:38px;height:38px;margin:auto;border-radius:50%;background:#fff;color:#1d211a;text-shadow:none;border:2px solid var(--t);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.face img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff}
+.tag{position:absolute;right:-12px;top:-5px;font-size:.7rem;white-space:nowrap}
+.pl span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#squad p{position:absolute;inset:40% 10% auto;text-align:center;color:#fff}
+.court.lineup .pitch,.court.lineup .cam,.court.lineup .board{display:none}
+@media(min-width:1101px) and (min-height:650px){main.tall{grid-template-rows:minmax(0,4fr) minmax(0,1fr)}}
+@media(max-width:700px){.court.lineup{height:720px}
+#squad{background:repeating-linear-gradient(#4f7a31 0 10%,#476f2c 10% 20%)}
+#squad::before{left:0;right:0;top:50%;bottom:auto;border:0;border-top:2px solid #fff7}
+.pl{left:var(--l);top:var(--d)}}
 </style>
 </head>
 <body>
 <main>
 <aside>
-<h1>Skor Malam</h1><p id="status" aria-live="polite">Memuat pertandingan…</p>
+<h1>Skor Malam</h1><nav id="lang" aria-label="Language"><button data-l="en">English</button><button data-l="id">Indonesia</button></nav><p id="status" aria-live="polite">Loading matches…</p>
 <nav id="views" aria-label="Tampilan"></nav><nav id="leagues" aria-label="Liga"></nav>
 <div class="kpi" id="kpi"></div>
 <input id="q" type="search" placeholder="Cari nama tim" aria-label="Cari nama tim">
@@ -77,16 +95,21 @@ footer{padding:6px 0 0}
 <div class="pitch" id="pitch"><svg viewBox="0 0 105 68"><path d="M2 2H103V66H2ZM52.5 2V66M2 14H18V54H2M103 14H87V54H103M2 25H8V43H2M103 25H97V43H103"/><circle cx="52.5" cy="34" r="9"/></svg></div>
 <div class="cam" id="cam"><button data-c="l" aria-label="Putar kiri">⟲</button><button data-c="r" aria-label="Putar kanan">⟳</button><button data-c="t">Atas</button><button data-c="+" aria-label="Perbesar">+</button><button data-c="-" aria-label="Perkecil">−</button></div>
 <div class="board" id="board"></div>
+<div class="mode" id="mode"><button data-m="3d">3D</button><button data-m="xi"></button></div>
+<div id="squad" hidden></div>
 </div></section>
-<section class="trend"><div class="card"><h2>Total gol per hari</h2><div class="bars7" id="chart"></div></div><div class="card"><h2>Gol per liga</h2><div class="donut" id="donut"></div></div></section>
+<section class="trend"><div class="card"><h2 id="h-day"></h2><div class="bars7" id="chart"></div></div><div class="card"><h2 id="h-league"></h2><div class="donut" id="donut"></div></div></section>
 <div class="right"><div class="card" id="detail"></div></div>
 </main>
 <footer>Waktu dalam WIB. Data dari endpoint publik ESPN (tidak resmi).</footer>
 <script>
 const LEAGUES={'eng.1':['Premier League','--epl'],'ita.1':['Serie A','--ita'],'ger.1':['Bundesliga','--ger'],'uefa.champions':['Champions League','--ucl']};
-const VIEWS={live:'Live',next:'Jadwal',done:'Hasil'};
+const views=()=>({live:'Live',next:t('Fixtures','Jadwal'),done:t('Results','Hasil')});
 const HOSTS=['https://site.api.espn.com','https://site.web.api.espn.com'];
 const TZ='Asia/Jakarta';
+let lang='en';
+try{lang=localStorage.getItem('lang')==='id'?'id':'en';}catch(e){}
+const t=(en,id)=>lang==='en'?en:id,loc=()=>t('en-GB','id-ID');
 let league='all',view='next',matches=[],timer,first=true;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -126,10 +149,10 @@ async function refresh(){
   matches=[...new Map(all.map(m=>[m.id,m])).values()];
   const live=matches.some(m=>m.state==='in');
   if(first&&matches.length){first=false;if(live)view='live';}
-  const jam=new Date().toLocaleTimeString('id-ID',{timeZone:TZ});
+  const jam=new Date().toLocaleTimeString(loc(),{timeZone:TZ});
   $('status').textContent=failed.length
-    ?`Gagal memuat ${failed.map(c=>LEAGUES[c][0]).join(', ')}. Dicoba lagi otomatis.`
-    :`Diperbarui ${jam} WIB, otomatis setiap ${live?'30 detik':'5 menit'}.`;
+    ?t('Could not load: ','Gagal memuat: ')+failed.map(c=>LEAGUES[c][0]).join(', ')+t('. Retrying automatically.','. Dicoba lagi otomatis.')
+    :`${t('Updated','Diperbarui')} ${jam} WIB, ${t('refreshes every','otomatis setiap')} ${live?t('30 seconds','30 detik'):t('5 minutes','5 menit')}.`;
   render();
   if(openId){renderDetail();loadDetail();}
   timer=setTimeout(refresh,live?30000:failed.length?60000:300000);
@@ -139,17 +162,17 @@ function nav(el,items,current,pick){
   el.onclick=e=>{const k=e.target.dataset.k;if(k){pick(k);render();}};
 }
 const logo=s=>`<img src="${esc(s.team.logo)}" alt="">`;
-const jam=d=>d.toLocaleTimeString('id-ID',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+const jam=d=>d.toLocaleTimeString(loc(),{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
 const off=m=>/POSTPONED|CANCELED/.test(m.name);
 const skor=m=>m.state==='pre'||off(m)?'vs':esc(m.home.score)+' : '+esc(m.away.score);
-const label=m=>/POSTPONED/.test(m.name)?'Ditunda':/CANCELED/.test(m.name)?'Batal':m.state==='pre'?jam(m.date):m.state==='post'?'Selesai':/HALFTIME/.test(m.name)?'Turun minum':esc(m.clock);
+const label=m=>/POSTPONED/.test(m.name)?t('Postponed','Ditunda'):/CANCELED/.test(m.name)?t('Canceled','Batal'):m.state==='pre'?jam(m.date):m.state==='post'?t('Full time','Selesai'):/HALFTIME/.test(m.name)?t('Half time','Turun minum'):esc(m.clock);
 const duel=m=>`<div class="duel"><div>${logo(m.home)}${esc(m.home.team.displayName)}</div><div><div class="big">${skor(m)}</div><span class="pill">${label(m)}</span></div><div>${logo(m.away)}${esc(m.away.team.displayName)}</div></div>`;
 const row=m=>`<button class="row ${m.id===openId?'on':''}" data-id="${m.id}"><span>${esc(m.home.team.shortDisplayName)}</span>${logo(m.home)}<span class="mid">${m.state==='pre'?label(m):skor(m)}<small>${m.state==='pre'?LEAGUES[m.code][0]:label(m)}</small></span>${logo(m.away)}<span>${esc(m.away.team.shortDisplayName)}</span></button>`;
 const COL={'eng.1':'#5f7a2e','ita.1':'#3d63c9','ger.1':'#d46a2c','uefa.champions':'#c9a227'};
 const goals=m=>(+m.home.score||0)+(+m.away.score||0);
 function render(){
-  nav($('leagues'),{all:'Semua',...Object.fromEntries(Object.entries(LEAGUES).map(([k,v])=>[k,v[0]]))},league,k=>league=k);
-  nav($('views'),VIEWS,view,k=>view=k);
+  nav($('leagues'),{all:t('All','Semua'),...Object.fromEntries(Object.entries(LEAGUES).map(([k,v])=>[k,v[0]]))},league,k=>league=k);
+  nav($('views'),views(),view,k=>view=k);
   const q=$('q').value.trim().toLowerCase(),inL=matches.filter(m=>league==='all'||m.code===league);
   const state={live:'in',next:'pre',done:'post'}[view];
   const rows=inL.filter(m=>m.state===state&&(m.home.team.displayName+' '+m.away.team.displayName).toLowerCase().includes(q)).sort((a,b)=>view==='done'?b.date-a.date:a.date-b.date);
@@ -159,23 +182,23 @@ function render(){
   }
   let day='';
   $('list').innerHTML=rows.map(m=>{
-    const d=m.date.toLocaleDateString('id-ID',{timeZone:TZ,weekday:'long',day:'numeric',month:'short'});
+    const d=m.date.toLocaleDateString(loc(),{timeZone:TZ,weekday:'long',day:'numeric',month:'short'});
     const head=d!==day?`<h2>${day=d}</h2>`:'';
     return head+row(m);
-  }).join('')||'<p class="empty">Tidak ada pertandingan untuk pilihan ini.</p>';
+  }).join('')||`<p class="empty">${t('No matches for this selection.','Tidak ada pertandingan untuk pilihan ini.')}</p>`;
   const done=inL.filter(m=>m.state==='post'&&!off(m)),total=done.reduce((n,m)=>n+goals(m),0);
-  $('kpi').innerHTML=[['Live',inL.filter(m=>m.state==='in').length],['Selesai',done.length],['Gol/laga',done.length?(total/done.length).toFixed(2):'0']].map(([n,v])=>`<div class="card">${n}<b>${v}</b></div>`).join('');
+  $('kpi').innerHTML=[['Live',inL.filter(m=>m.state==='in').length],[t('Finished','Selesai'),done.length],[t('Goals/match','Gol/laga'),done.length?(total/done.length).toFixed(2):'0']].map(([n,v])=>`<div class="card">${n}<b>${v}</b></div>`).join('');
   const per={};
-  [...done].sort((a,b)=>a.date-b.date).forEach(m=>{const d=m.date.toLocaleDateString('id-ID',{timeZone:TZ,day:'numeric',month:'numeric'});per[d]=(per[d]||0)+goals(m);});
+  [...done].sort((a,b)=>a.date-b.date).forEach(m=>{const d=m.date.toLocaleDateString(loc(),{timeZone:TZ,day:'numeric',month:'numeric'});per[d]=(per[d]||0)+goals(m);});
   const max=Math.max(1,...Object.values(per));
-  $('chart').innerHTML=Object.entries(per).map(([d,v])=>`<div title="${v} gol">${v}<i style="height:${v/max*75}%"></i>${d}</div>`).join('')||'<p class="empty">Belum ada hasil.</p>';
+  $('chart').innerHTML=Object.entries(per).map(([d,v])=>`<div title="${v} ${t('goals','gol')}">${v}<i style="height:${v/max*75}%"></i>${d}</div>`).join('')||`<p class="empty">${t('No results yet.','Belum ada hasil.')}</p>`;
   let at=0;
   const parts=Object.keys(LEAGUES).map(k=>[k,done.filter(m=>m.code===k).reduce((n,m)=>n+goals(m),0)]);
   const stops=parts.map(([k,v])=>`${COL[k]} ${at}% ${at+=v/(total||1)*100}%`);
   $('donut').innerHTML=`<div class="ring" style="background:conic-gradient(${stops})"></div><div>${parts.map(([k,v])=>`<div><span class="dot" style="background:${COL[k]}"></span>${LEAGUES[k][0]}: <b>${v}</b></div>`).join('')}</div>`;
   renderDetail();
 }
-const STATS={shotsOnTarget:'Tembakan tepat sasaran',totalShots:'Total tembakan',possessionPct:'Penguasaan bola (%)',yellowCards:'Kartu kuning',redCards:'Kartu merah',wonCorners:'Sepak pojok',foulsCommitted:'Pelanggaran',offsides:'Offside',saves:'Penyelamatan',accuratePasses:'Umpan akurat'};
+const STATS={shotsOnTarget:['Shots on target','Tembakan tepat sasaran'],totalShots:['Total shots','Total tembakan'],possessionPct:['Possession (%)','Penguasaan bola (%)'],yellowCards:['Yellow cards','Kartu kuning'],redCards:['Red cards','Kartu merah'],wonCorners:['Corners','Sepak pojok'],foulsCommitted:['Fouls','Pelanggaran'],offsides:['Offsides','Offside'],saves:['Saves','Penyelamatan'],accuratePasses:['Accurate passes','Umpan akurat']};
 let openId=null,tab='stats',info=null;
 function stats(m){
   const teams=info.boxscore?.teams||[];
@@ -185,7 +208,7 @@ function stats(m){
     const x=h.find(v=>v.name===k)?.displayValue,y=a.find(v=>v.name===k)?.displayValue;
     if(x==null||y==null)return '';
     const sum=(parseFloat(x)+parseFloat(y))||1,w=v=>parseFloat(v)/sum*100;
-    return `<div class="stat"><div><span>${esc(x)}</span><span>${n}</span><span>${esc(y)}</span></div><div class="bars"><i><b style="width:${w(x)}%"></b></i><i><b style="width:${w(y)}%"></b></i></div></div>`;
+    return `<div class="stat"><div><span>${esc(x)}</span><span>${t(...n)}</span><span>${esc(y)}</span></div><div class="bars"><i><b style="width:${w(x)}%"></b></i><i><b style="width:${w(y)}%"></b></i></div></div>`;
   }).join('');
 }
 const lineup=()=>(info.rosters||[]).map(r=>{
@@ -193,12 +216,45 @@ const lineup=()=>(info.rosters||[]).map(r=>{
   return p.length?`<h2>${esc(r.team.displayName)}</h2>${p.map(x=>`<div class="line"><b>${esc(x.jersey)}</b>${esc(x.athlete.displayName)}</div>`).join('')}`:'';
 }).join('');
 const events=()=>(info.keyEvents||[]).filter(e=>/goal|card|substitution|penalty/i.test(e.type?.text)).map(e=>`<div class="line"><b>${esc(e.clock?.displayValue)}</b><span>${esc(e.type.text)}: ${esc((e.participants||[]).map(p=>p.athlete.displayName).join(', '))} (${esc(e.team?.displayName)})</span></div>`).join('');
+let mode='xi';
+const depth=p=>/^G/.test(p)?0:/B|CD|SW/.test(p)?1:/DM/.test(p)?2:/AM/.test(p)?4:/M/.test(p)?3:5;
+const side=p=>/-L/.test(p)?-1:/-R/.test(p)?1:/^L|^AM-?L|^W?L/.test(p)?-2:/^R|^W?R/.test(p)?2:0;
+function marks(id){
+  return (info.keyEvents||[]).filter(e=>e.participants?.[0]?.athlete?.id===id).map(e=>{
+    const x=e.type?.text||'';
+    return e.scoringPlay&&!/own/i.test(x)?'⚽':/red card/i.test(x)?'🟥':/yellow card/i.test(x)?'🟨':'';
+  }).join('');
+}
+function team11(r){
+  const home=r.homeAway==='home',rows={};
+  (r.roster||[]).filter(p=>p.starter).forEach(p=>{const a=p.position?.abbreviation||'M';(rows[depth(a)]??=[]).push({p,s:side(a)});});
+  const keys=Object.keys(rows).sort((a,b)=>a-b);
+  return keys.map((k,i)=>{
+    const d=6+i*(38/Math.max(1,keys.length-1)),list=rows[k].sort((a,b)=>a.s-b.s);
+    return list.map(({p},j)=>{
+      const l=(j+1)/(list.length+1)*100,a=p.athlete;
+      const photo=a.headshot?.href||`https://a.espncdn.com/i/headshots/soccer/players/full/${a.id}.png`;
+      return `<div class="pl" style="--d:${home?d:100-d}%;--l:${home?l:100-l}%;--t:${home?'#ffd166':'#4cc9f0'}"><div class="face">${esc(p.jersey)}<img src="${esc(photo)}" alt="" onerror="this.remove()"><b class="tag">${marks(a.id)}${p.subbedOut?'🔻':''}</b></div><span>${esc(p.jersey)} ${esc(a.shortName||a.displayName)}</span></div>`;
+    }).join('');
+  }).join('');
+}
+function drawSquad(){
+  const players=(info?.rosters||[]).map(team11).join(''),on=mode==='xi';
+  document.querySelector('.court').classList.toggle('lineup',on);
+  document.querySelector('main').classList.toggle('tall',on);
+  $('squad').hidden=!on;
+  $('squad').innerHTML=players||`<p>${info?t('Lineups are not available yet. They usually appear shortly before kickoff.','Susunan pemain belum tersedia. Biasanya muncul menjelang kickoff.'):t('Loading…','Memuat…')}</p>`;
+  document.querySelector('[data-m=xi]').textContent=t('Lineup','Formasi');
+  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+}
+$('mode').onclick=e=>{const v=e.target.dataset.m;if(v){mode=v;drawSquad();}};
 function renderDetail(){
+  drawSquad();
   const m=matches.find(x=>x.id===openId);
-  if(!m){$('board').textContent='Memuat…';$('detail').innerHTML='';return;}
+  if(!m){$('board').textContent=t('Loading…','Memuat…');$('detail').innerHTML='';return;}
   $('board').innerHTML=`<div>${LEAGUES[m.code][0]} ${esc(info?.gameInfo?.venue?.fullName)}</div>${duel(m)}`;
   const content=info?{stats:()=>stats(m),lineup,events}[tab]():'';
-  $('detail').innerHTML=`<nav>${Object.entries({stats:'Statistik',lineup:'Pemain',events:'Kejadian'}).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${v}</button>`).join('')}</nav>${content||`<p class="empty">${m.state==='pre'?'Pertandingan belum dimulai. Data muncul setelah kickoff. Pilih tab Hasil untuk melihat statistik laga yang sudah selesai.':info?'Data belum tersedia untuk pertandingan ini.':'Memuat data…'}</p>`}`;
+  $('detail').innerHTML=`<nav>${Object.entries({stats:t('Stats','Statistik'),lineup:t('Lineups','Pemain'),events:t('Events','Kejadian')}).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${v}</button>`).join('')}</nav>${content||`<p class="empty">${m.state==='pre'?t('The match has not started. Data appears after kickoff. Open Results to see stats for finished matches.','Pertandingan belum dimulai. Data muncul setelah kickoff. Pilih tab Hasil untuk melihat statistik laga yang sudah selesai.'):info?t('No data for this match.','Data belum tersedia untuk pertandingan ini.'):t('Loading data…','Memuat data…')}</p>`}`;
 }
 async function loadDetail(){
   const id=openId,m=matches.find(x=>x.id===id);
@@ -228,6 +284,21 @@ $('cam').onclick=e=>{
   if(c==='+')cam.s=Math.min(1.4,cam.s+.1);if(c==='-')cam.s=Math.max(.7,cam.s-.1);
   const st=$('pitch').style;st.setProperty('--x',cam.x+'deg');st.setProperty('--z',cam.z+'deg');st.setProperty('--s',cam.s);
 };
+function applyLang(){
+  document.documentElement.lang=lang;
+  $('q').placeholder=t('Search team','Cari nama tim');
+  $('h-day').textContent=t('Total goals per day','Total gol per hari');
+  $('h-league').textContent=t('Goals by league','Gol per liga');
+  document.querySelector('[data-c=t]').textContent=t('Top','Atas');
+  document.querySelector('footer').textContent=t('Times in WIB (GMT+7). Data from ESPN public endpoints (unofficial).','Waktu dalam WIB. Data dari endpoint publik ESPN (tidak resmi).');
+  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+}
+$('lang').onclick=e=>{
+  const l=e.target.dataset.l;if(!l)return;
+  lang=l;try{localStorage.setItem('lang',l);}catch(x){}
+  applyLang();render();refresh();
+};
+applyLang();
 $('q').oninput=render;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 render();
