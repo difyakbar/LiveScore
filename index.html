@@ -100,6 +100,18 @@ footer{padding:6px 0 0}
 .sc{background:#6b0a3c;color:#ffc933;font-size:30px}
 .tm{grid-column:3;grid-row:2;background:#ffc933;color:#6b0a3c;white-space:nowrap}
 #squad{inset:54px 8px 112px}
+.court{height:540px;padding-top:110px}
+.board{top:8px;bottom:auto}
+.mode,.cam{top:auto;bottom:8px}
+#squad{inset:128px 8px 56px}
+.pitch{width:84%;max-width:640px;border-width:14px;transform-style:preserve-3d}
+.pitch svg{position:absolute;inset:0}
+#p3{position:absolute;inset:0;transform-style:preserve-3d}
+#p3 .form{display:none}
+#p3 .pl{left:var(--d);top:var(--l);width:52px;font-size:.6rem;transform-origin:50% 100%;transform:translate3d(-50%,-100%,2px) rotateZ(calc(-1 * var(--z,-18deg))) rotateX(calc(-1 * var(--x,52deg)));transition:transform .5s}
+#p3 .face{width:28px;height:28px;font-size:.72rem}
+@media(min-width:1101px) and (min-height:650px){.court{height:100%}.pitch{width:min(80%,85vh);max-width:none}}
+@media(max-width:700px){.court{height:500px;padding-top:110px;align-items:center}.court.lineup{height:860px}#p3 .pl{width:30px}#p3 .pl span{display:none}#p3 .face{width:22px;height:22px;font-size:.6rem}#p3 .tag{font-size:.5rem}}
 </style>
 </head>
 <body>
@@ -112,7 +124,7 @@ footer{padding:6px 0 0}
 <div id="list"></div>
 </aside>
 <section class="stage"><div class="court">
-<div class="pitch" id="pitch"><svg viewBox="0 0 105 68"><path d="M2 2H103V66H2ZM52.5 2V66M2 14H18V54H2M103 14H87V54H103M2 25H8V43H2M103 25H97V43H103"/><circle cx="52.5" cy="34" r="9"/></svg></div>
+<div class="pitch" id="pitch"><svg viewBox="0 0 105 68"><path d="M2 2H103V66H2ZM52.5 2V66M2 14H18V54H2M103 14H87V54H103M2 25H8V43H2M103 25H97V43H103"/><circle cx="52.5" cy="34" r="9"/></svg><div id="p3"></div></div>
 <div class="cam" id="cam"><button data-c="l" aria-label="Putar kiri">⟲</button><button data-c="r" aria-label="Putar kanan">⟳</button><button data-c="t">Atas</button><button data-c="+" aria-label="Perbesar">+</button><button data-c="-" aria-label="Perkecil">−</button></div>
 <div class="board" id="board"></div>
 <div class="mode" id="mode"><button data-m="3d">3D</button><button data-m="xi"></button></div>
@@ -236,7 +248,7 @@ const lineup=()=>(info.rosters||[]).map(r=>{
   return p.length?`<h2>${esc(r.team.displayName)}</h2>${p.map(x=>`<div class="line"><b>${esc(x.jersey)}</b>${esc(x.athlete.displayName)}</div>`).join('')}`:'';
 }).join('');
 const events=()=>(info.keyEvents||[]).filter(e=>/goal|card|substitution|penalty/i.test(e.type?.text)).map(e=>`<div class="line"><b>${esc(e.clock?.displayValue)}</b><span>${esc(e.type.text)}: ${esc((e.participants||[]).map(p=>p.athlete.displayName).join(', '))} (${esc(e.team?.displayName)})</span></div>`).join('');
-let mode='xi';
+let mode='3d';
 const depth=p=>/^G/.test(p)?0:/B|CD|SW/.test(p)?1:/DM/.test(p)?2:/AM/.test(p)?4:/M/.test(p)?3:5;
 const side=p=>/-L/.test(p)?-1:/-R/.test(p)?1:/^L|^AM-?L|^W?L/.test(p)?-2:/^R|^W?R/.test(p)?2:0;
 function marks(id){
@@ -267,8 +279,9 @@ function team11(r){
 function drawSquad(){
   const players=(info?.rosters||[]).map(team11).join(''),on=mode==='xi';
   document.querySelector('.court').classList.toggle('lineup',on);
-  document.querySelector('main').classList.toggle('tall',on);
+  document.querySelector('main').classList.toggle('tall',true);
   $('squad').hidden=!on;
+  $('p3').innerHTML=on?'':players;
   $('squad').innerHTML=players||`<p>${info?t('Lineups are not available yet. They usually appear shortly before kickoff.','Susunan pemain belum tersedia. Biasanya muncul menjelang kickoff.'):t('Loading…','Memuat…')}</p>`;
   document.querySelector('[data-m=xi]').textContent=t('Lineup','Formasi');
   document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
