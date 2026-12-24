@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skor Malam: live score dan jadwal bola</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f1fb;--card:#fff;--ink:#1d1940;--mute:#68638c;--line:#e3dff5;--live:#d92652;--epl:#7c4dce;--ita:#0a7fb0;--ger:#d9531e;--ucl:#a87400}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14122b;--card:#201d43;--ink:#f4f2ff;--mute:#a7a2cc;--line:#332f63;--live:#ff5c7a;--epl:#b794ff;--ita:#4cc9f0;--ger:#ff8a65;--ucl:#ffd166}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:24px 16px}
+h1,h2,.score{font-family:'Barlow Semi Condensed',system-ui,sans-serif}
+h1{margin:0;font-size:2.6rem;line-height:1}
+h2{margin:28px 0 10px;font-size:1.3rem}
+#status{color:var(--mute);margin:6px 0 18px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+button{cursor:pointer;font-weight:600}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--ita);outline-offset:2px}
+input{width:100%;max-width:320px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.match{background:var(--card);border-radius:10px;border-left:5px solid var(--c);padding:12px 14px}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:.85rem;margin-bottom:8px}
+.meta b{color:var(--c)}
+.live .meta span{color:var(--live);font-weight:600}
+.team{display:flex;align-items:center;gap:10px;padding:3px 0}
+.team img{width:24px;height:24px;object-fit:contain}
+.team span:nth-of-type(1){flex:1;font-weight:600}
+.score{font-size:1.6rem;font-weight:700;line-height:1}
+.empty{color:var(--mute);padding:30px 0}
+footer{color:var(--mute);font-size:.85rem;margin-top:30px}
+</style>
+</head>
+<body>
+<main>
+<h1>Skor Malam</h1>
+<p id="status" aria-live="polite">Memuat pertandingan…</p>
+<nav id="leagues" aria-label="Liga"></nav>
+<nav id="views" aria-label="Tampilan"></nav>
+<input id="q" type="search" placeholder="Cari nama tim" aria-label="Cari nama tim">
+<div id="list"></div>
+<footer>Waktu dalam WIB. Data dari endpoint publik ESPN (tidak resmi), bisa berubah sewaktu-waktu.</footer>
+</main>
+<script>
+const LEAGUES={'eng.1':['Premier League','--epl'],'ita.1':['Serie A','--ita'],'ger.1':['Bundesliga','--ger'],'uefa.champions':['Champions League','--ucl']};
+const VIEWS={live:'Live',next:'Jadwal',done:'Hasil'};
+const HOSTS=['https://site.api.espn.com','https://site.web.api.espn.com'];
+const TZ='Asia/Jakarta';
+let league='all',view='next',matches=[],timer,first=true;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ymd=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10).replace(/-/g,'');
+
+async function get(code,dates){
+  for(const host of HOSTS){
+    try{
+      const r=await fetch(`${host}/apis/site/v2/sports/soccer/${code}/scoreboard?dates=${dates}&limit=100`);
+      if(r.ok)return (await r.json()).events||[];
+    }catch(e){}
+  }
+  throw new Error(code);
+}
+async function loadLeague(code){
+  let events;
+  try{events=await get(code,ymd(-7)+'-'+ymd(21));}
+  catch(e){
+    // cadangan jika rentang tanggal ditolak: ambil per hari
+    const days=await Promise.allSettled(Array.from({length:12},(_,i)=>get(code,ymd(i-4))));
+    if(days.every(d=>d.status==='rejected'))throw e;
+    events=days.flatMap(d=>d.value||[]);
+  }
+  return events.map(ev=>{
+    const c=ev.competitions[0],t=ev.status.type;
+    const side=h=>c.competitors.find(x=>x.homeAway===h);
+    return {id:ev.id,code,date:new Date(ev.date),state:t.state,detail:t.shortDetail,clock:ev.status.displayClock,name:t.name,home:side('home'),away:side('away')};
+  });
+}
+async function refresh(){
+  clearTimeout(timer);
+  const codes=Object.keys(LEAGUES);
+  const res=await Promise.allSettled(codes.map(loadLeague));
+  const failed=codes.filter((c,i)=>res[i].status==='rejected');
+  // liga yang gagal tetap memakai data lama
+  const all=matches.filter(m=>failed.includes(m.code)).concat(res.flatMap(r=>r.value||[]));
+  matches=[...new Map(all.map(m=>[m.id,m])).values()];
+  const live=matches.some(m=>m.state==='in');
+  if(first&&matches.length){first=false;if(live)view='live';}
+  const jam=new Date().toLocaleTimeString('id-ID',{timeZone:TZ});
+  $('status').textContent=failed.length
+    ?`Gagal memuat ${failed.map(c=>LEAGUES[c][0]).join(', ')}. Dicoba lagi otomatis.`
+    :`Diperbarui ${jam} WIB, otomatis setiap ${live?'30 detik':'5 menit'}.`;
+  render();
+  timer=setTimeout(refresh,live?30000:failed.length?60000:300000);
+}
+function nav(el,items,current,pick){
+  el.innerHTML=Object.entries(items).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===current}">${v}</button>`).join('');
+  el.onclick=e=>{const k=e.target.dataset.k;if(k){pick(k);render();}};
+}
+const team=(m,s)=>`<div class="team"><img src="${esc(s.team.logo)}" alt=""><span>${esc(s.team.displayName)}</span><span class="score">${m.state==='pre'||/POSTPONED|CANCELED/.test(m.name)?'':esc(s.score)}</span></div>`;
+function card(m){
+  const [nama,warna]=LEAGUES[m.code];
+  const time=m.date.toLocaleTimeString('id-ID',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+  const label=/POSTPONED/.test(m.name)?'Ditunda':/CANCELED/.test(m.name)?'Batal':m.state==='pre'?time:m.state==='post'?'Selesai':/HALFTIME/.test(m.name)?'Turun minum':'Live '+esc(m.clock);
+  return `<article class="match ${m.state==='in'?'live':''}" style="--c:var(${warna})"><div class="meta"><b>${nama}</b><span>${label}</span></div>${team(m,m.home)}${team(m,m.away)}</article>`;
+}
+function render(){
+  nav($('leagues'),{all:'Semua liga',...Object.fromEntries(Object.entries(LEAGUES).map(([k,v])=>[k,v[0]]))},league,k=>league=k);
+  nav($('views'),VIEWS,view,k=>view=k);
+  const state={live:'in',next:'pre',done:'post'}[view],q=$('q').value.trim().toLowerCase();
+  const rows=matches.filter(m=>m.state===state&&(league==='all'||m.code===league)&&(m.home.team.displayName+' '+m.away.team.displayName).toLowerCase().includes(q))
+    .sort((a,b)=>view==='done'?b.date-a.date:a.date-b.date);
+  const days={};
+  rows.forEach(m=>(days[m.date.toLocaleDateString('id-ID',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'})]??=[]).push(m));
+  $('list').innerHTML=Object.entries(days).map(([d,l])=>`<h2>${d}</h2><div class="grid">${l.map(card).join('')}</div>`).join('')
+    ||`<p class="empty">${view==='live'?'Belum ada pertandingan yang sedang berlangsung. Buka Jadwal untuk melihat kickoff berikutnya.':'Tidak ada pertandingan untuk pilihan ini.'}</p>`;
+}
+$('q').oninput=render;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+render();
+refresh();
+</script>
+</body>
+</html>
