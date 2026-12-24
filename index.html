@@ -80,6 +80,9 @@ footer{padding:6px 0 0}
 #squad{background:repeating-linear-gradient(#4f7a31 0 10%,#476f2c 10% 20%)}
 #squad::before{left:0;right:0;top:50%;bottom:auto;border:0;border-top:2px solid #fff7}
 .pl{left:var(--l);top:var(--d)}}
+.form{position:absolute;bottom:4px;z-index:2;background:#000a;color:#fff;border-radius:6px;padding:1px 8px;font-size:.72rem;font-weight:700}
+.form.h{left:4px}.form.a{right:4px}
+@media(max-width:700px){.form.h{top:4px;bottom:auto}.form.a{right:auto;left:4px}}
 </style>
 </head>
 <body>
@@ -228,9 +231,15 @@ function marks(id){
 function team11(r){
   const home=r.homeAway==='home',rows={};
   (r.roster||[]).filter(p=>p.starter).forEach(p=>{const a=p.position?.abbreviation||'M';(rows[depth(a)]??=[]).push({p,s:side(a)});});
-  const keys=Object.keys(rows).sort((a,b)=>a-b);
-  return keys.map((k,i)=>{
-    const d=6+i*(38/Math.max(1,keys.length-1)),list=rows[k].sort((a,b)=>a.s-b.s);
+  let lines=Object.keys(rows).sort((a,b)=>a-b).map(k=>rows[k]);
+  const nums=String(r.formation?.name||r.formation||'').split('-').map(Number),all=lines.flat();
+  const gk=all.filter(x=>depth(x.p.position?.abbreviation||'M')===0),out=all.filter(x=>!gk.includes(x));
+  // pakai angka formasi resmi hanya jika datanya lengkap
+  const official=gk.length===1&&out.length===10&&nums.length>1&&nums.reduce((a,b)=>a+b,0)===10;
+  if(official){let at=0;lines=[gk,...nums.map(n=>out.slice(at,at+=n))];}
+  const tag=`<div class="form ${home?'h':'a'}">${esc(r.team.abbreviation||r.team.displayName)} ${official?nums.join('-'):t('(estimated)','(perkiraan)')}</div>`;
+  return tag+lines.map((line,i)=>{
+    const d=6+i*(38/Math.max(1,lines.length-1)),list=[...line].sort((a,b)=>a.s-b.s);
     return list.map(({p},j)=>{
       const l=(j+1)/(list.length+1)*100,a=p.athlete;
       const photo=a.headshot?.href||`https://a.espncdn.com/i/headshots/soccer/players/full/${a.id}.png`;
