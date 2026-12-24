@@ -83,6 +83,11 @@ footer{padding:6px 0 0}
 .form{position:absolute;bottom:4px;z-index:2;background:#000a;color:#fff;border-radius:6px;padding:1px 8px;font-size:.72rem;font-weight:700}
 .form.h{left:4px}.form.a{right:4px}
 @media(max-width:700px){.form.h{top:4px;bottom:auto}.form.a{right:auto;left:4px}}
+.club{position:absolute;top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#000a;color:#fff;border-radius:40px;padding:4px 16px 4px 6px}
+.club.h{left:25%}.club.a{left:75%}
+.club img{width:44px;height:44px;background:#fff;border-radius:50%;padding:4px}
+.club b{font-size:1.8rem;line-height:1}
+@media(max-width:700px){.club,.club.h,.club.a{left:auto;right:4px;transform:none}.club.a{top:auto;bottom:4px}.club img{width:32px;height:32px}.club b{font-size:1.3rem}}
 </style>
 </head>
 <body>
@@ -237,7 +242,9 @@ function team11(r){
   // pakai angka formasi resmi hanya jika datanya lengkap
   const official=gk.length===1&&out.length===10&&nums.length>1&&nums.reduce((a,b)=>a+b,0)===10;
   if(official){let at=0;lines=[gk,...nums.map(n=>out.slice(at,at+=n))];}
-  const tag=`<div class="form ${home?'h':'a'}">${esc(r.team.abbreviation||r.team.displayName)} ${official?nums.join('-'):t('(estimated)','(perkiraan)')}</div>`;
+  const m=matches.find(x=>x.id===openId),c=home?m.home:m.away;
+  const club=`<div class="club ${home?'h':'a'}">${logo(c)}<b>${m.state==='pre'||off(m)?'–':esc(c.score)}</b></div>`;
+  const tag=club+`<div class="form ${home?'h':'a'}">${esc(r.team.abbreviation||r.team.displayName)} ${official?nums.join('-'):t('(estimated)','(perkiraan)')}</div>`;
   return tag+lines.map((line,i)=>{
     const d=6+i*(38/Math.max(1,lines.length-1)),list=[...line].sort((a,b)=>a.s-b.s);
     return list.map(({p},j)=>{
