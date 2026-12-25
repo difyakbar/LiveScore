@@ -222,6 +222,17 @@ body{height:100dvh}main,main.tall{grid-template-rows:auto minmax(0,1fr)}
 @keyframes fly{from{transform:translate(-50vw,30vh) rotate(-720deg)}}
 @media(prefers-reduced-motion:reduce){.gbox,.gbox *{animation:none!important}}
 .ball{width:clamp(72px,18vw,120px);margin:0 auto 10px}.ball svg{display:block;width:100%}
+#pk{width:min(440px,94vw);border:0;border-radius:16px;padding:14px;background:var(--card);color:var(--ink);text-align:center}
+#pk::backdrop{background:#000b}
+.pksc{display:grid;grid-template-columns:1fr auto;gap:4px 8px;text-align:left;margin:8px 0}
+.pkg{position:relative;height:230px;background:linear-gradient(#24532f 72%,#3b7d46 72%);border-radius:10px;overflow:hidden}
+.pknet{position:absolute;inset:18px 7% 28% 7%;border:5px solid #fff;border-bottom:0;display:grid;grid-template:1fr 1fr/1fr 1fr 1fr;background:repeating-linear-gradient(90deg,#fff3 0 1px,#0000 1px 14px),repeating-linear-gradient(#fff3 0 1px,#0000 1px 14px)}
+.pknet button{background:none;border:1px dashed #fff5;border-radius:0}.pknet button:hover{background:#fff3}
+.pkk,.pkb{position:absolute;pointer-events:none;transform:translate(-50%,-50%);transition:left .35s,top .35s}
+.pkk{width:42px;height:56px;border-radius:14px 14px 6px 6px;border:2px solid #fff;display:grid;place-items:center}
+.pkb{font-size:26px}
+#pkmsg{min-height:2.9em;font-weight:700}
+.pkbtn{width:100%;margin-bottom:8px;background:var(--olive);color:#fff}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -245,6 +256,7 @@ body{height:100dvh}main,main.tall{grid-template-rows:auto minmax(0,1fr)}
 <div class="right"><div class="card" id="detail"></div></div>
 </main>
 <div id="goal" role="status" hidden><canvas id="fx"></canvas><div class="gbox"><div class="ball"><svg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 18 18' shape-rendering='crispEdges'><rect x='7' y='0' width='1' height='1' fill='#2a2e2e'/><rect x='8' y='0' width='1' height='1' fill='#2a2e2e'/><rect x='4' y='1' width='1' height='1' fill='#2a2e2e'/><rect x='5' y='1' width='1' height='1' fill='#2a2e2e'/><rect x='6' y='1' width='1' height='1' fill='#2a2e2e'/><rect x='7' y='1' width='1' height='1' fill='#2a2e2e'/><rect x='8' y='1' width='1' height='1' fill='#2a2e2e'/><rect x='9' y='1' width='1' height='1' fill='#2a2e2e'/><rect x='10' y='1' width='1' height='1' fill='#2a2e2e'/><rect x='11' y='1' width='1' height='1' fill='#2a2e2e'/><rect x='3' y='2' width='1' height='1' fill='#2a2e2e'/><rect x='4' y='2' width='1' height='1' fill='#f2eadc'/><rect x='5' y='2' width='1' height='1' fill='#f2eadc'/><rect x='6' y='2' width='1' height='1' fill='#2a2e2e'/><rect x='7' y='2' width='1' height='1' fill='#2a2e2e'/><rect x='8' y='2' width='1' height='1' fill='#2a2e2e'/><rect x='9' y='2' width='1' height='1' fill='#2a2e2e'/><rect x='10' y='2' width='1' height='1' fill='#f2eadc'/><rect x='11' y='2' width='1' height='1' fill='#f2eadc'/><rect x='12' y='2' width='1' height='1' fill='#2a2e2e'/><rect x='2' y='3' width='1' height='1' fill='#2a2e2e'/><rect x='3' y='3' width='1' height='1' fill='#f2eadc'/><rect x='4' y='3' width='1' height='1' fill='#f2eadc'/><rect x='5' y='3' width='1' height='1' fill='#f2eadc'/><rect x='6' y='3' width='1' height='1' fill='#f2eadc'/><rect x='7' y='3' width='1' height='1' fill='#2a2e2e'/><rect x='8' y='3' width='1' height='1' fill='#2a2e2e'/><rect x='9' y='3' width='1' height='1' fill='#f2eadc'/><rect x='10' y='3' width='1' height='1' fill='#f2eadc'/><rect x='11' y='3' width='1' height='1' fill='#f2eadc'/><rect x='12' y='3' width='1' height='1' fill='#f2eadc'/><rect x='13' y='3' width='1' height='1' fill='#2a2e2e'/><rect x='1' y='4' width='1' height='1' fill='#2a2e2e'/><rect x='2' y='4' width='1' height='1' fill='#f2eadc'/><rect x='3' y='4' width='1' height='1' fill='#f2eadc'/><rect x='4' y='4' width='1' height='1' fill='#f2eadc'/><rect x='5' y='4' width='1' height='1' fill='#f2eadc'/><rect x='6' y='4' width='1' height='1' fill='#f2eadc'/><rect x='7' y='4' width='1' height='1' fill='#f2eadc'/><rect x='8' y='4' width='1' height='1' fill='#f2eadc'/><rect x='9' y='4' width='1' height='1' fill='#f2eadc'/><rect x='10' y='4' width='1' height='1' fill='#f2eadc'/><rect x='11' y='4' width='1' height='1' fill='#f2eadc'/><rect x='12' y='4' width='1' height='1' fill='#f2eadc'/><rect x='13' y='4' width='1' height='1' fill='#f2eadc'/><rect x='14' y='4' width='1' height='1' fill='#2a2e2e'/><rect x='1' y='5' width='1' height='1' fill='#2a2e2e'/><rect x='2' y='5' width='1' height='1' fill='#2a2e2e'/><rect x='3' y='5' width='1' height='1' fill='#f2eadc'/><rect x='4' y='5' width='1' height='1' fill='#f2eadc'/><rect x='5' y='5' width='1' height='1' fill='#f2eadc'/><rect x='6' y='5' width='1' height='1' fill='#f2eadc'/><rect x='7' y='5' width='1' height='1' fill='#2a2e2e'/><rect x='8' y='5' width='1' height='1' fill='#2a2e2e'/><rect x='9' y='5' width='1' height='1' fill='#f2eadc'/><rect x='10' y='5' width='1' height='1' fill='#f2eadc'/><rect x='11' y='5' width='1' height='1' fill='#f2eadc'/><rect x='12' y='5' width='1' height='1' fill='#f2eadc'/><rect x='13' y='5' width='1' height='1' fill='#2a2e2e'/><rect x='14' y='5' width='1' height='1' fill='#2a2e2e'/><rect x='1' y='6' width='1' height='1' fill='#2a2e2e'/><rect x='2' y='6' width='1' height='1' fill='#2a2e2e'/><rect x='3' y='6' width='1' height='1' fill='#2a2e2e'/><rect x='4' y='6' width='1' height='1' fill='#f2eadc'/><rect x='5' y='6' width='1' height='1' fill='#f2eadc'/><rect x='6' y='6' width='1' height='1' fill='#2a2e2e'/><rect x='7' y='6' width='1' height='1' fill='#2a2e2e'/><rect x='8' y='6' width='1' height='1' fill='#2a2e2e'/><rect x='9' y='6' width='1' height='1' fill='#2a2e2e'/><rect x='10' y='6' width='1' height='1' fill='#f2eadc'/><rect x='11' y='6' width='1' height='1' fill='#f2eadc'/><rect x='12' y='6' width='1' height='1' fill='#2a2e2e'/><rect x='13' y='6' width='1' height='1' fill='#2a2e2e'/><rect x='14' y='6' width='1' height='1' fill='#2a2e2e'/><rect x='0' y='7' width='1' height='1' fill='#2a2e2e'/><rect x='1' y='7' width='1' height='1' fill='#2a2e2e'/><rect x='2' y='7' width='1' height='1' fill='#2a2e2e'/><rect x='3' y='7' width='1' height='1' fill='#f2eadc'/><rect x='4' y='7' width='1' height='1' fill='#f2eadc'/><rect x='5' y='7' width='1' height='1' fill='#2a2e2e'/><rect x='6' y='7' width='1' height='1' fill='#2a2e2e'/><rect x='7' y='7' width='1' height='1' fill='#2a2e2e'/><rect x='8' y='7' width='1' height='1' fill='#2a2e2e'/><rect x='9' y='7' width='1' height='1' fill='#2a2e2e'/><rect x='10' y='7' width='1' height='1' fill='#2a2e2e'/><rect x='11' y='7' width='1' height='1' fill='#f2eadc'/><rect x='12' y='7' width='1' height='1' fill='#cfc8b8'/><rect x='13' y='7' width='1' height='1' fill='#2a2e2e'/><rect x='14' y='7' width='1' height='1' fill='#2a2e2e'/><rect x='15' y='7' width='1' height='1' fill='#2a2e2e'/><rect x='0' y='8' width='1' height='1' fill='#2a2e2e'/><rect x='1' y='8' width='1' height='1' fill='#f2eadc'/><rect x='2' y='8' width='1' height='1' fill='#f2eadc'/><rect x='3' y='8' width='1' height='1' fill='#f2eadc'/><rect x='4' y='8' width='1' height='1' fill='#f2eadc'/><rect x='5' y='8' width='1' height='1' fill='#2a2e2e'/><rect x='6' y='8' width='1' height='1' fill='#2a2e2e'/><rect x='7' y='8' width='1' height='1' fill='#2a2e2e'/><rect x='8' y='8' width='1' height='1' fill='#2a2e2e'/><rect x='9' y='8' width='1' height='1' fill='#2a2e2e'/><rect x='10' y='8' width='1' height='1' fill='#2a2e2e'/><rect x='11' y='8' width='1' height='1' fill='#cfc8b8'/><rect x='12' y='8' width='1' height='1' fill='#cfc8b8'/><rect x='13' y='8' width='1' height='1' fill='#cfc8b8'/><rect x='14' y='8' width='1' height='1' fill='#cfc8b8'/><rect x='15' y='8' width='1' height='1' fill='#2a2e2e'/><rect x='1' y='9' width='1' height='1' fill='#2a2e2e'/><rect x='2' y='9' width='1' height='1' fill='#f2eadc'/><rect x='3' y='9' width='1' height='1' fill='#f2eadc'/><rect x='4' y='9' width='1' height='1' fill='#f2eadc'/><rect x='5' y='9' width='1' height='1' fill='#f2eadc'/><rect x='6' y='9' width='1' height='1' fill='#2a2e2e'/><rect x='7' y='9' width='1' height='1' fill='#2a2e2e'/><rect x='8' y='9' width='1' height='1' fill='#2a2e2e'/><rect x='9' y='9' width='1' height='1' fill='#2a2e2e'/><rect x='10' y='9' width='1' height='1' fill='#cfc8b8'/><rect x='11' y='9' width='1' height='1' fill='#cfc8b8'/><rect x='12' y='9' width='1' height='1' fill='#cfc8b8'/><rect x='13' y='9' width='1' height='1' fill='#cfc8b8'/><rect x='14' y='9' width='1' height='1' fill='#2a2e2e'/><rect x='1' y='10' width='1' height='1' fill='#2a2e2e'/><rect x='2' y='10' width='1' height='1' fill='#f2eadc'/><rect x='3' y='10' width='1' height='1' fill='#f2eadc'/><rect x='4' y='10' width='1' height='1' fill='#f2eadc'/><rect x='5' y='10' width='1' height='1' fill='#f2eadc'/><rect x='6' y='10' width='1' height='1' fill='#f2eadc'/><rect x='7' y='10' width='1' height='1' fill='#2a2e2e'/><rect x='8' y='10' width='1' height='1' fill='#2a2e2e'/><rect x='9' y='10' width='1' height='1' fill='#cfc8b8'/><rect x='10' y='10' width='1' height='1' fill='#cfc8b8'/><rect x='11' y='10' width='1' height='1' fill='#cfc8b8'/><rect x='12' y='10' width='1' height='1' fill='#cfc8b8'/><rect x='13' y='10' width='1' height='1' fill='#cfc8b8'/><rect x='14' y='10' width='1' height='1' fill='#2a2e2e'/><rect x='1' y='11' width='1' height='1' fill='#2a2e2e'/><rect x='2' y='11' width='1' height='1' fill='#f2eadc'/><rect x='3' y='11' width='1' height='1' fill='#2a2e2e'/><rect x='4' y='11' width='1' height='1' fill='#2a2e2e'/><rect x='5' y='11' width='1' height='1' fill='#f2eadc'/><rect x='6' y='11' width='1' height='1' fill='#f2eadc'/><rect x='7' y='11' width='1' height='1' fill='#f2eadc'/><rect x='8' y='11' width='1' height='1' fill='#cfc8b8'/><rect x='9' y='11' width='1' height='1' fill='#cfc8b8'/><rect x='10' y='11' width='1' height='1' fill='#cfc8b8'/><rect x='11' y='11' width='1' height='1' fill='#2a2e2e'/><rect x='12' y='11' width='1' height='1' fill='#2a2e2e'/><rect x='13' y='11' width='1' height='1' fill='#cfc8b8'/><rect x='14' y='11' width='1' height='1' fill='#2a2e2e'/><rect x='2' y='12' width='1' height='1' fill='#2a2e2e'/><rect x='3' y='12' width='1' height='1' fill='#2a2e2e'/><rect x='4' y='12' width='1' height='1' fill='#2a2e2e'/><rect x='5' y='12' width='1' height='1' fill='#2a2e2e'/><rect x='6' y='12' width='1' height='1' fill='#f2eadc'/><rect x='7' y='12' width='1' height='1' fill='#cfc8b8'/><rect x='8' y='12' width='1' height='1' fill='#cfc8b8'/><rect x='9' y='12' width='1' height='1' fill='#cfc8b8'/><rect x='10' y='12' width='1' height='1' fill='#2a2e2e'/><rect x='11' y='12' width='1' height='1' fill='#2a2e2e'/><rect x='12' y='12' width='1' height='1' fill='#2a2e2e'/><rect x='13' y='12' width='1' height='1' fill='#2a2e2e'/><rect x='3' y='13' width='1' height='1' fill='#2a2e2e'/><rect x='4' y='13' width='1' height='1' fill='#2a2e2e'/><rect x='5' y='13' width='1' height='1' fill='#2a2e2e'/><rect x='6' y='13' width='1' height='1' fill='#cfc8b8'/><rect x='7' y='13' width='1' height='1' fill='#cfc8b8'/><rect x='8' y='13' width='1' height='1' fill='#cfc8b8'/><rect x='9' y='13' width='1' height='1' fill='#cfc8b8'/><rect x='10' y='13' width='1' height='1' fill='#2a2e2e'/><rect x='11' y='13' width='1' height='1' fill='#2a2e2e'/><rect x='12' y='13' width='1' height='1' fill='#2a2e2e'/><rect x='4' y='14' width='1' height='1' fill='#2a2e2e'/><rect x='5' y='14' width='1' height='1' fill='#2a2e2e'/><rect x='6' y='14' width='1' height='1' fill='#2a2e2e'/><rect x='7' y='14' width='1' height='1' fill='#cfc8b8'/><rect x='8' y='14' width='1' height='1' fill='#cfc8b8'/><rect x='9' y='14' width='1' height='1' fill='#2a2e2e'/><rect x='10' y='14' width='1' height='1' fill='#2a2e2e'/><rect x='11' y='14' width='1' height='1' fill='#2a2e2e'/><rect x='7' y='15' width='1' height='1' fill='#2a2e2e'/><rect x='8' y='15' width='1' height='1' fill='#2a2e2e'/></svg></div><strong>GOAL!</strong><p id="gtext"></p></div></div>
+<dialog id="pk" aria-label="Adu penalti"></dialog>
 <footer>Waktu dalam WIB. Data dari endpoint publik ESPN (tidak resmi).</footer>
 <script>
 const LEAGUES={'eng.1':['Premier League','--epl'],'ita.1':['Serie A','--ita'],'ger.1':['Bundesliga','--ger'],'uefa.champions':['Champions League','--ucl']};
@@ -290,6 +302,7 @@ async function refresh(){
   const failed=codes.filter((c,i)=>res[i].status==='rejected');
   // liga yang gagal tetap memakai data lama
   const all=matches.filter(m=>failed.includes(m.code)).concat(res.flatMap(r=>r.value||[]));
+  const was=new Map(matches.map(m=>[m.id,m.state]));
   const old=new Map(matches.map(m=>[m.id,m.home.score+'-'+m.away.score]));
   matches=[...new Map(all.map(m=>[m.id,m])).values()];
   const g=matches.find(m=>m.state==='in'&&old.has(m.id)&&old.get(m.id)!==m.home.score+'-'+m.away.score&&(+m.home.score+ +m.away.score)>old.get(m.id).split('-').reduce((a,b)=>a+ +b,0));
@@ -301,6 +314,8 @@ async function refresh(){
     ?t('Could not load: ','Gagal memuat: ')+failed.map(c=>LEAGUES[c][0]).join(', ')+t('. Retrying automatically.','. Dicoba lagi otomatis.')
     :`${t('Updated','Diperbarui')} ${jam} WIB, ${t('refreshes every','otomatis setiap')} ${live?t('15 seconds','15 detik'):t('60 seconds','60 detik')}.`;
   render();
+  const fin=matches.find(m=>was.get(m.id)==='in'&&m.state==='post'&&!off(m));
+  if(fin&&!$('pk').open)openPK(fin);
   if(openId){renderDetail();loadDetail();}
   timer=setTimeout(refresh,live?15000:60000);
 }
@@ -466,6 +481,7 @@ function renderDetail(){
   const make={stats:()=>stats(m),lineup:()=>{const x=lineup();return x&&`<div class="teams">${x}</div>`;},events,text:()=>[...(info.commentary||[])].reverse().map(c=>`<div class="line"><b>${esc(c.time?.displayValue)}</b><span>${esc(c.text)}</span></div>`).join('')};
   const tops=[...$('detail').querySelectorAll('.slide')].map(x=>x.scrollTop);
   $('detail').innerHTML=`<nav>${Object.entries(names).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${v}</button>`).join('')}</nav><div class="slider">${Object.keys(names).map(k=>`<div class="slide">${(info&&make[k]())||empty}</div>`).join('')}</div>`;
+  if(m.state==='post'&&!off(m))$('detail').insertAdjacentHTML('afterbegin',`<button class="pkbtn" data-pk>⚽ ${t('Play penalty shootout','Main adu penalti')}</button>`);
   const sl=$('detail').querySelector('.slider'),keys=Object.keys(names);
   sl.querySelectorAll('.slide').forEach((x,i)=>x.scrollTop=tops[i]||0);
   sl.scrollLeft=keys.indexOf(tab)*sl.clientWidth;
@@ -567,6 +583,67 @@ function celebrate(text){
   gRaf=requestAnimationFrame(step);
 }
 $('goal').onclick=()=>{$('goal').hidden=true;cancelAnimationFrame(gRaf);};
+// Mini game adu penalti
+let pk=null;
+function openPK(m){
+  clearTimeout(pk?.wait);
+  pk={m};
+  const d=$('pk');
+  d.innerHTML=`<h2>${t('Penalty shootout','Adu penalti')}</h2><p>${esc(m.home.team.displayName)} ${esc(m.home.score)}–${esc(m.away.score)} ${esc(m.away.team.displayName)}</p><p>${t('Pick your team','Pilih tim kamu')}</p>${['home','away'].map((k,i)=>`<button class="pkbtn" data-team="${i}">${esc(m[k].team.displayName)}</button>`).join('')}<button data-close>${t('Close','Tutup')}</button>`;
+  if(!d.open)d.showModal();
+}
+const pkTeam=i=>[pk.m.home,pk.m.away][i];
+const pkColor=i=>{const c=pkTeam(i).team.color||'';return /^[0-9a-f]{6}$/i.test(c)?'#'+c:['#8a1650','#2457a6'][i];};
+const pkName=i=>esc(pkTeam(i).team.shortDisplayName);
+function startPK(me){
+  Object.assign(pk,{me,shots:[[],[]],turn:0,busy:false,over:false});
+  $('pk').innerHTML=`<h2>${t('Penalty shootout','Adu penalti')}</h2><div class="pksc" id="pksc"></div><div class="pkg"><div class="pknet">${[0,1,2,3,4,5].map(z=>`<button data-z="${z}" aria-label="${[t('Top','Atas'),t('Bottom','Bawah')][z/3|0]} ${[t('left','kiri'),t('centre','tengah'),t('right','kanan')][z%3]}"></button>`).join('')}</div><div class="pkk" id="pkk"></div><div class="pkb" id="pkb">⚽</div></div><p id="pkmsg" aria-live="polite"></p><button data-again>${t('Play again','Main lagi')}</button> <button data-close>${t('Close','Tutup')}</button>`;
+  readyPK();
+}
+function scorePK(){
+  $('pksc').innerHTML=[0,1].map(i=>{const s=pk.shots[i];return `<span>${pkName(i)}${i===pk.me?t(' (you)',' (kamu)'):''} ${s.map(g=>g?'🟢':'🔴').join('')}</span><b>${s.filter(Boolean).length}</b>`;}).join('');
+}
+const put=(id,x,y)=>Object.assign($(id).style,{left:x+'%',top:y+'%'});
+function readyPK(){
+  const shooting=pk.turn===0,keeper=shooting?1-pk.me:pk.me;
+  put('pkk',50,56);put('pkb',50,88);
+  $('pkk').style.background=pkColor(keeper);
+  $('pkk').innerHTML=logo(pkTeam(keeper));
+  scorePK();
+  $('pkmsg').textContent=shooting?t('Your kick. Tap a spot in the goal.','Giliran menendang. Ketuk sasaran di gawang.'):t('You are the keeper. Tap where to dive.','Kamu jadi kiper. Ketuk arah lompatan.');
+  pk.busy=false;
+}
+function kickPK(z){
+  if(pk.busy||pk.over)return;
+  pk.busy=true;
+  const shooting=pk.turn===0,ai=Math.random()*6|0;
+  const shot=shooting?z:ai,dive=shooting?ai:z;
+  const wide=shot<3&&Math.random()<.1;
+  const saved=!wide&&shot%3===dive%3&&(shot===dive||Math.random()<.5);
+  const x=i=>23+(i%3)*27,y=i=>i<3?26:56;
+  put('pkk',x(dive),y(saved?shot:dive));
+  put('pkb',x(shot),wide?3:y(shot));
+  const side=shooting?pk.me:1-pk.me;
+  pk.shots[side].push(!wide&&!saved);
+  scorePK();
+  $('pkmsg').textContent=wide?t('Over the bar!','Melambung di atas gawang!'):saved?t('Saved!','Ditepis kiper!'):t('GOAL!','GOL!');
+  const [a,b]=pk.shots,ga=a.filter(Boolean).length,gb=b.filter(Boolean).length;
+  const left=s=>Math.max(0,5-s.length);
+  pk.over=ga>gb+left(b)||gb>ga+left(a)||(a.length>=5&&a.length===b.length&&ga!==gb);
+  pk.wait=setTimeout(()=>{
+    if(pk.over){const w=ga>gb?0:1;$('pkmsg').textContent=`${w===pk.me?t('You win!','Kamu menang!'):t('You lose.','Kamu kalah.')} ${pkTeam(w).team.shortDisplayName} ${Math.max(ga,gb)}–${Math.min(ga,gb)}`;return;}
+    pk.turn=1-pk.turn;readyPK();
+  },1100);
+}
+$('pk').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.team)startPK(+b.dataset.team);
+  else if(b.dataset.z)kickPK(+b.dataset.z);
+  else if('again' in b.dataset)openPK(pk.m);
+  else if('close' in b.dataset)$('pk').close();
+};
+$('pk').onclose=()=>clearTimeout(pk?.wait);
+$('detail').addEventListener('click',e=>{if(e.target.closest('[data-pk]'))openPK(matches.find(m=>m.id===openId));});
 $('q').oninput=render;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 render();
