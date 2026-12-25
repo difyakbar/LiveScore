@@ -271,6 +271,9 @@ select#leagues option:checked{background:#1f4fc4}
 .frm{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line);font-size:.75rem;text-align:left}
 .frm>:last-child{text-align:right}
 .res{display:inline-block;width:18px;margin-left:3px;text-align:center;font-style:normal;color:#04123f}.r0{background:#2bf0b0}.r1{background:#c3c9d8}.r2{background:#ff6b6b}
+/* papan skor: kotak logo gelap dengan strip warna tim */
+.tv .cap{background:#152a78;border-bottom:6px solid var(--c);display:grid;place-items:center}
+.tv .cap img{background:none;border-radius:0;padding:4px;box-sizing:border-box;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
 </style>
 </head>
 <body>
@@ -417,19 +420,25 @@ const seasons={},seasonTry={};
 async function loadSeason(code){
   if(Date.now()-(seasonTry[code]||0)<(seasons[code]?3e5:3e4))return;
   seasonTry[code]=Date.now();
-  const d=new Date(),y=d.getUTCMonth()>=6?d.getUTCFullYear():d.getUTCFullYear()-1;
-  try{
-    seasons[code]=(await get(code,y+'0701-'+ymd(0))).filter(ev=>ev.status.type.completed).map(ev=>{
-      const side=h=>ev.competitions[0].competitors.find(c=>c.homeAway===h),h=side('home'),a=side('away');
-      return {date:new Date(ev.date),h:h.team.id,a:a.team.id,hs:+h.score,as:+a.score,hn:h.team.abbreviation,an:a.team.abbreviation};
-    }).sort((x,y)=>y.date-x.date);
-    renderDetail();
-  }catch(e){}
+  // diambil per bulan: rentang panjang sekaligus ditolak atau terlalu lama
+  const now=new Date(),y=now.getUTCMonth()>=6?now.getUTCFullYear():now.getUTCFullYear()-1;
+  const months=[];
+  for(let d=new Date(Date.UTC(y,6,1));d<=now;d.setUTCMonth(d.getUTCMonth()+1)){
+    const end=new Date(Math.min(now,Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)));
+    months.push([d,end].map(x=>x.toISOString().slice(0,10).replace(/-/g,'')).join('-'));
+  }
+  const res=await Promise.allSettled(months.map(r=>get(code,r)));
+  if(res.every(r=>r.status==='rejected'))seasons[code]??=null;
+  else seasons[code]=res.flatMap(r=>r.value||[]).filter(ev=>ev.status.type.completed).map(ev=>{
+    const side=h=>ev.competitions[0].competitors.find(c=>c.homeAway===h),h=side('home'),a=side('away');
+    return {date:new Date(ev.date),h:h.team.id,a:a.team.id,hs:+h.score,as:+a.score,hn:h.team.abbreviation,an:a.team.abbreviation};
+  }).sort((x,y)=>y.date-x.date);
+  renderDetail();
 }
 function history(m){
   loadSeason(m.code);
   const games=seasons[m.code],H=m.home.team.id,A=m.away.team.id;
-  const wait=`<p class="empty">${games?t('No data.','Belum ada data.'):t('Loading…','Memuat…')}</p>`;
+  const wait=`<p class="empty">${games?t('No data.','Belum ada data.'):games===null?t('Could not load. Retrying automatically.','Gagal memuat. Dicoba lagi otomatis.'):t('Loading…','Memuat…')}</p>`;
   const form=c=>{
     const id=c.team.id,list=(games||[]).filter(g=>g.h===id||g.a===id).slice(0,5);
     const rows=list.map(g=>{
