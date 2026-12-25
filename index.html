@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skor Malam: live score dan jadwal bola</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#d9dbd6;--shell:#eef0ec;--card:#fff;--ink:#1d211a;--mute:#7b8075;--line:#e1e4dc;--olive:#5f7a2e;--soft:#dde5cc;--blue:#3d63c9}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10130d;--shell:#1a1e16;--card:#242a1f;--ink:#eff3e8;--mute:#9da493;--line:#353d2d;--olive:#91ad52;--soft:#313b24;--blue:#7d9cf0}}
@@ -30,7 +30,7 @@ img{width:22px;height:22px;object-fit:contain}
 .mid{text-align:center!important;font-weight:700}.mid small{display:block;color:var(--mute);font-weight:400}
 .court{position:relative;height:380px;border-radius:16px;overflow:hidden;perspective:900px;background:linear-gradient(#aeb9b3,#5d6b57);display:grid;place-items:center}
 .pitch{width:78%;max-width:520px;aspect-ratio:105/68;transform:rotateX(var(--x,52deg)) rotateZ(var(--z,-18deg)) scale(var(--s,1));transition:transform .5s;border:26px solid #35482a;border-radius:18px;box-shadow:0 0 0 14px #c9cdc6,0 30px 40px 14px #0006;background:repeating-linear-gradient(90deg,#5f8c3a 0 10%,#557f33 10% 20%)}
-.pitch svg{display:block;width:100%;height:100%;fill:none;stroke:#fffc;stroke-width:.6}
+.pitch>svg{display:block;width:100%;height:100%;fill:none;stroke:#fffc;stroke-width:.6}
 .board{position:absolute;left:10px;right:10px;bottom:10px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(8px);border-radius:12px;padding:10px}
 .cam{position:absolute;top:10px;right:10px;display:flex;gap:4px}
 .duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}
@@ -105,7 +105,7 @@ footer{padding:6px 0 0}
 .mode,.cam{top:auto;bottom:8px}
 #squad{inset:128px 8px 56px}
 .pitch{width:84%;max-width:640px;border-width:14px;transform-style:preserve-3d}
-.pitch svg{position:absolute;inset:0}
+.pitch>svg{position:absolute;inset:0}
 #p3{position:absolute;inset:0;transform-style:preserve-3d}
 #p3 .form{display:none}
 #p3 .pl{left:var(--d);top:var(--l);width:52px;font-size:.6rem;transform-origin:50% 100%;transform:translate3d(-50%,-100%,2px) rotateZ(calc(-1 * var(--z,-18deg))) rotateX(calc(-1 * var(--x,52deg)));transition:transform .5s}
@@ -134,13 +134,43 @@ main{grid-template-columns:300px minmax(0,1fr) 340px;grid-template-areas:"side s
 @media(min-width:1101px) and (min-height:650px){main,main.tall{grid-template-rows:minmax(0,1fr)}}
 @media(max-width:1100px){main{grid-template-columns:280px minmax(0,1fr);grid-template-areas:"side stage" "side right"}}
 @media(max-width:700px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "right" "side"}}
+
+:root{color-scheme:light;--bg:#eeeeee;--shell:#e4e8f4;--card:#fff;--ink:#0b1c52;--mute:#56659a;--line:#cbd4ef;--olive:#0038bd;--soft:#e2e9fc}
+body,.mid,.stat b,.gauge b,button,.tv{font-family:Poppins,system-ui,sans-serif;letter-spacing:0}
+h1,h2,h3{font-family:Batica,Syne,sans-serif;letter-spacing:0}h1,h2{color:#0038bd;text-transform:none}h3{font-size:1.15rem}
+button{font-size:.85rem}button[aria-pressed=true]{color:#fff}
+.court{background:radial-gradient(ellipse at 50% 35%,#2f7fe0,#0038bd 40%,#04123f)}
+.pitch{border-color:#3f7d2c;box-shadow:0 0 0 3px #5b3a1e,0 30px 40px 6px #0007;background:repeating-linear-gradient(0deg,#0000 0 12.5%,#fff1 12.5% 25%),repeating-linear-gradient(90deg,#4f9a32 0 10%,#428829 10% 20%)}
+.tv{font-size:20px}.sc{background:#0038bd;color:#fff;font-size:24px}.tm{background:#ef8e01;color:#fff}.nm{color:#0038bd}
+.dots i.on{background:#ef8e01}.gauge.h{--c:#0038bd}.gauge.a{--c:#ef8e01}.bars i:last-child b{background:#ef8e01}
+.pl{cursor:pointer}.fig{position:relative;width:30px;margin:auto}.fig svg{display:block;width:100%}
+#p3 .fig{width:28px}#p3 .pl:hover .fig{transform:translateY(-5px)}
+#card{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:230px;background:#fff;color:#0b1c52;border-radius:20px;padding:14px;text-align:center;box-shadow:0 20px 50px #0008;border-top:8px solid #ef8e01}
+#card button{position:absolute;right:8px;top:8px;z-index:1}#card p{margin:0}#card h3{border:0;margin:8px 0 2px}
+.shot{height:150px;display:flex;justify-content:center}.shot svg{height:100%}.shot img{display:none;width:100%;height:100%;object-fit:contain}.shot.has img{display:block}.shot.has svg{display:none}
+@media(max-width:700px){#p3 .fig{width:19px}#p3 .pl{width:24px}.tv{font-size:18px}}
+
+:root{color-scheme:dark;--bg:#2b0519;--shell:#450a2a;--card:#5c0e38;--ink:#fff;--mute:#e0bdd0;--line:#86305c;--olive:#ffc933;--soft:#7b1b4d}
+h1,h2{color:#ffc933}button[aria-pressed=true]{color:#450a2a}
+.court{background:radial-gradient(circle at 50% 30%,#8d1d58,#35061f)}
+.sc,.nm{color:#ffc933}.sc{background:#6b0a3c}.nm{color:#6b0a3c}.tm{background:#ffc933;color:#6b0a3c}
+.dots i.on{background:#ffc933}.gauge.h{--c:#ffc933}.gauge.a{--c:#fff}.bars i:last-child b{background:#fff}
+#card{border-top-color:#ffc933}
+aside button,#detail nav button,.pager button,.mode button,.cam button{font-size:.72rem;padding:4px 9px;border-radius:7px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}h1{font-size:1.35rem}
+#lang,#views{margin:0;gap:4px}
+.filters{display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:center;margin-bottom:6px}
+select,#q{font:400 .75rem Poppins,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:6px 8px;margin:0;width:100%}
+#q{margin-bottom:6px}#status{font-size:.65rem;margin:2px 0 6px}
+h4{margin:10px 0 2px;color:#ffc933}.line{justify-content:space-between}.slide small{color:var(--mute)}
 </style>
 </head>
 <body>
 <main>
 <aside>
-<h1>Skor Malam</h1><nav id="lang" aria-label="Language"><button data-l="en">English</button><button data-l="id">Indonesia</button></nav><p id="status" aria-live="polite">Loading matches…</p>
-<nav id="views" aria-label="Tampilan"></nav><nav id="leagues" aria-label="Liga"></nav>
+<div class="head"><h1>Skor Malam</h1><nav id="lang" aria-label="Language"><button data-l="en">EN</button><button data-l="id">ID</button></nav></div>
+<p id="status" aria-live="polite">Loading matches…</p>
+<div class="filters"><nav id="views" aria-label="View"></nav><select id="leagues" aria-label="League"></select></div>
 <input id="q" type="search" placeholder="Cari nama tim" aria-label="Cari nama tim">
 <div id="list"></div>
 </aside>
@@ -150,6 +180,7 @@ main{grid-template-columns:300px minmax(0,1fr) 340px;grid-template-areas:"side s
 <div class="board" id="board"></div>
 <div class="mode" id="mode"><button data-m="3d">3D</button><button data-m="xi"></button></div>
 <div id="squad" hidden></div>
+<div id="card" hidden></div>
 </div></section>
 <div class="right"><div class="card" id="detail"></div></div>
 </main>
@@ -221,7 +252,9 @@ const label=m=>/POSTPONED/.test(m.name)?t('Postponed','Ditunda'):/CANCELED/.test
 const duel=m=>`<div class="duel"><div>${logo(m.home)}${esc(m.home.team.displayName)}</div><div><div class="big">${skor(m)}</div><span class="pill">${label(m)}</span></div><div>${logo(m.away)}${esc(m.away.team.displayName)}</div></div>`;
 const row=m=>`<button class="row ${m.id===openId?'on':''}" data-id="${m.id}"><span>${esc(m.home.team.shortDisplayName)}</span>${logo(m.home)}<span class="mid">${m.state==='pre'?label(m):skor(m)}<small>${m.state==='pre'?LEAGUES[m.code][0]:label(m)}</small></span>${logo(m.away)}<span>${esc(m.away.team.shortDisplayName)}</span></button>`;
 function render(){
-  nav($('leagues'),{all:t('All','Semua'),...Object.fromEntries(Object.entries(LEAGUES).map(([k,v])=>[k,v[0]]))},league,k=>league=k);
+  const opts=Object.entries({all:t('All leagues','Semua liga'),...Object.fromEntries(Object.entries(LEAGUES).map(([k,v])=>[k,v[0]]))}).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  if($('leagues').dataset.lang!==lang){$('leagues').innerHTML=opts;$('leagues').dataset.lang=lang;}
+  $('leagues').value=league;
   nav($('views'),views(),view,k=>view=k);
   const q=$('q').value.trim().toLowerCase(),inL=matches.filter(m=>league==='all'||m.code===league);
   const state={live:'in',next:'pre',done:'post'}[view];
@@ -257,6 +290,20 @@ function stats(m){
   const acc=o=>num(o.totalPasses)?num(o.accuratePasses)/num(o.totalPasses)*100:0;
   const goals=c=>(info.keyEvents||[]).filter(e=>e.scoringPlay&&e.team?.id===c.team.id).map(e=>`<div>${esc(e.clock?.displayValue)} ${esc(e.participants?.[0]?.athlete?.displayName)}${/own/i.test(e.type?.text)?' (OG)':''}</div>`).join('');
   const slides=[[t('Overview','Ringkasan'),`<div class="scorers"><div>${goals(m.home)}</div><div>${goals(m.away)}</div></div>${duo(t('Possession','Penguasaan bola'),num(h.possessionPct),num(a.possessionPct))}${duo(t('Pass accuracy','Akurasi umpan'),acc(h),acc(a))}`]];
+  const pct=(x,y)=>num(y)?Math.round(num(x)/num(y)*100):0;
+  const extra=[[t('Shot accuracy (%)','Akurasi tembakan (%)'),'shotsOnTarget','totalShots'],[t('Cross accuracy (%)','Akurasi silang (%)'),'accurateCrosses','totalCrosses'],[t('Long ball accuracy (%)','Akurasi bola panjang (%)'),'accurateLongBalls','totalLongBalls'],[t('Tackle success (%)','Keberhasilan tekel (%)'),'effectiveTackles','totalTackles']]
+    .filter(([,x,y])=>h[x]!=null&&h[y]!=null&&a[x]!=null&&a[y]!=null).map(([n,x,y])=>bar(n,pct(h[x],h[y]),pct(a[x],a[y]))).join('');
+  if(extra)slides.push([t('Efficiency','Efisiensi'),extra]);
+  const all=(info.rosters||[]).flatMap(r=>(r.roster||[]).map(p=>({n:p.athlete?.displayName,c:r.team?.abbreviation||'',s:Object.fromEntries((p.stats||[]).map(v=>[v.name,v.value??num(v.displayValue)]))})));
+  const top=[['totalShots','Most shots','Tembakan terbanyak'],['shotsOnTarget','On target','Tepat sasaran'],['goalAssists','Assists','Assist'],['saves','Saves','Penyelamatan'],['foulsCommitted','Most fouls','Pelanggaran terbanyak'],['foulsSuffered','Most fouled','Paling sering dilanggar']].map(([k,en,id])=>{
+    const best=all.filter(p=>p.s[k]>0).sort((x,y)=>y.s[k]-x.s[k]).slice(0,3);
+    return best.length?`<h4>${t(en,id)}</h4>${best.map(p=>`<div class="line"><span>${esc(p.n)} <small>${esc(p.c)}</small></span><b>${esc(p.s[k])}</b></div>`).join('')}`:'';
+  }).join('');
+  if(top)slides.push([t('Top players','Pemain teratas'),top]);
+  const g=info.gameInfo||{};
+  const facts=[[t('Stadium','Stadion'),g.venue?.fullName],[t('City','Kota'),g.venue?.address?.city],[t('Attendance','Penonton'),g.attendance&&g.attendance.toLocaleString(loc())],[t('Referee','Wasit'),g.officials?.[0]?.displayName]]
+    .filter(x=>x[1]).map(([k,v])=>`<div class="line"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+  if(facts)slides.push([t('Match info','Info laga'),facts]);
   GROUPS.forEach(([en,id,keys])=>{
     const body=Object.entries(keys).filter(([k])=>h[k]!=null&&a[k]!=null).map(([k,n])=>bar(t(...n),h[k],a[k])).join('');
     if(body)slides.push([t(en,id),body]);
@@ -278,6 +325,25 @@ function marks(id){
     return e.scoringPlay&&!/own/i.test(x)?'⚽':/red card/i.test(x)?'🟥':/yellow card/i.test(x)?'🟨':'';
   }).join('');
 }
+const people={};
+const hex=(c,d)=>/^[0-9a-f]{6}$/i.test(c||'')?'#'+c:d;
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const near=(a,b)=>Math.hypot(...rgb(a).map((v,i)=>v-rgb(b)[i]))<110;
+const light=c=>{const [r,g,b]=rgb(c);return r*.3+g*.6+b*.1>150;};
+function kitOf(home,keeper){
+  const m=matches.find(x=>x.id===openId),team=(home?m.home:m.away).team;
+  if(keeper)return home?['#19c37d','#0b3d2a']:['#f4d000','#3b3400'];
+  let main=hex(team.color,home?'#0038bd':'#ef8e01'),alt=hex(team.alternateColor,'#ffffff');
+  const h=hex(m.home.team.color,'#0038bd');
+  if(!home&&near(main,h)){[main,alt]=[alt,main];if(near(main,h))main=light(h)?'#222222':'#ffffff';}
+  return [main,alt];
+}
+const figure=([c,d],n)=>`<svg viewBox="0 0 40 70" aria-hidden="true"><ellipse cx="20" cy="67" rx="13" ry="3" fill="#0005"/><path d="M14 44h5v20h-5zM21 44h5v20h-5z" fill="#c98e68"/><path d="M14 53h5v11h-5zM21 53h5v11h-5z" fill="${c}"/><path d="M12 63h7v4h-7zM21 63h7v4h-7z" fill="#111"/><path d="M13 36h14l1 12h-7l-1-6-1 6h-7z" fill="${d}" stroke="#0004"/><path d="M5 22l4-2 2 20-4 1zM35 22l-4-2-2 20 4 1z" fill="#c98e68"/><path d="M13 15l-7 4-2 9 7 2 2-4v12h14V26l2 4 7-2-2-9-7-4q-7 5-14 0z" fill="${c}" stroke="${d}" stroke-width="1.2"/><circle cx="20" cy="9" r="7" fill="#c98e68"/><path d="M13 9q0-9 7-8 8 0 7 8-3-5-7-4-4-1-7 4z" fill="#2a1a12"/><text x="20" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="${light(c)?'#111':'#fff'}">${esc(n)}</text></svg>`;
+function openPlayer(el){
+  const p=el&&people[el.dataset.p];if(!p)return;
+  $('card').innerHTML=`<button data-x aria-label="${t('Close','Tutup')}">✕</button><div class="shot">${figure(p.kit,p.num)}<img src="${esc(p.photo)}" alt="${esc(p.name)}" onload="this.parentNode.classList.add('has')" onerror="this.remove()"></div><h3>${esc(p.name)}</h3><p>#${esc(p.num)} · ${esc(p.pos)}<br>${esc(p.club)} ${p.marks}</p>`;
+  $('card').hidden=false;
+}
 function team11(r){
   const home=r.homeAway==='home',rows={};
   (r.roster||[]).filter(p=>p.starter).forEach(p=>{const a=p.position?.abbreviation||'M';(rows[depth(a)]??=[]).push({p,s:side(a)});});
@@ -293,7 +359,9 @@ function team11(r){
     return list.map(({p},j)=>{
       const l=(j+1)/(list.length+1)*100,a=p.athlete;
       const photo=a.headshot?.href||`https://a.espncdn.com/i/headshots/soccer/players/full/${a.id}.png`;
-      return `<div class="pl" style="--d:${home?d:100-d}%;--l:${home?l:100-l}%;--t:${home?'#ffd166':'#4cc9f0'}"><div class="face">${esc(p.jersey)}<img src="${esc(photo)}" alt="" onerror="this.remove()"><b class="tag">${marks(a.id)}${p.subbedOut?'🔻':''}</b></div><span>${esc(p.jersey)} ${esc(a.shortName||a.displayName)}</span></div>`;
+      const pos=p.position?.abbreviation||'',kit=kitOf(home,depth(pos||'M')===0);
+      people[a.id]={name:a.displayName,num:p.jersey,pos:p.position?.displayName||pos,photo,kit,club:r.team.displayName,marks:marks(a.id)};
+      return `<div class="pl" data-p="${esc(a.id)}" role="button" tabindex="0" style="--d:${home?d:100-d}%;--l:${home?l:100-l}%"><div class="fig">${figure(kit,p.jersey)}<b class="tag">${marks(a.id)}${p.subbedOut?'🔻':''}</b></div><span>${esc(a.shortName||a.displayName)}</span></div>`;
     }).join('');
   }).join('');
 }
@@ -341,7 +409,7 @@ async function loadDetail(){
   if(id===openId&&!info){info={};renderDetail();}
 }
 function show(id){
-  openId=id;info=null;page=0;$('detail').innerHTML='';tab='stats';render();loadDetail();
+  openId=id;info=null;$('card').hidden=true;page=0;$('detail').innerHTML='';tab='stats';render();loadDetail();
   if(innerWidth<=700)$('board').scrollIntoView({block:'end',behavior:'smooth'});
 }
 $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)show(b.dataset.id);};
@@ -356,8 +424,11 @@ $('cam').onclick=e=>{
 };
 function paint(){const st=$('pitch').style;st.setProperty('--x',cam.x+'deg');st.setProperty('--z',cam.z+'deg');st.setProperty('--s',cam.s);}
 const pts=new Map(),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));let gap=0;
-const pitch=$('pitch');
-pitch.onpointerdown=e=>{pts.set(e.pointerId,e);pitch.setPointerCapture(e.pointerId);pitch.classList.add('drag');gap=0;};
+const pitch=$('pitch');let tap=null;
+$('card').onclick=e=>{if(e.target.dataset.x!==undefined)$('card').hidden=true;};
+$('squad').onclick=e=>openPlayer(e.target.closest('.pl'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('card').hidden=true;if(e.key==='Enter')openPlayer(e.target.closest?.('.pl'));});
+pitch.onpointerdown=e=>{tap=pts.size?null:[e.clientX,e.clientY];pts.set(e.pointerId,e);pitch.setPointerCapture(e.pointerId);pitch.classList.add('drag');gap=0;};
 pitch.onpointermove=e=>{
   const old=pts.get(e.pointerId);if(!old)return;
   pts.set(e.pointerId,e);
@@ -371,7 +442,8 @@ pitch.onpointermove=e=>{
   }
   paint();
 };
-pitch.onpointerup=pitch.onpointercancel=e=>{pts.delete(e.pointerId);gap=0;if(!pts.size)pitch.classList.remove('drag');};
+pitch.onpointerup=pitch.onpointercancel=e=>{
+  if(e.type==='pointerup'&&tap&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])<8)openPlayer(document.elementFromPoint(e.clientX,e.clientY)?.closest('.pl'));pts.delete(e.pointerId);gap=0;if(!pts.size)pitch.classList.remove('drag');};
 function applyLang(){
   document.documentElement.lang=lang;
   $('q').placeholder=t('Search team','Cari nama tim');
@@ -385,6 +457,7 @@ $('lang').onclick=e=>{
   applyLang();render();refresh();
 };
 applyLang();
+$('leagues').onchange=e=>{league=e.target.value;render();};
 $('q').oninput=render;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 render();
