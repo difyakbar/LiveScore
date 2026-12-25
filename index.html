@@ -999,7 +999,7 @@ function drawStand(){
   c.fillText(goal?'GOAL!':m&&m.state!=='pre'?(skorReplay(m)?.join('-')??`${m.home.score}-${m.away.score}`):'MATCH DAY',160,18,94);
   box(0,65,320,11,'#1c1c28');
   c.textAlign='left';
-  const ads=['YOUR ADS HERE!','GOAL!','WELCOME','LIVE SKOR'];
+  const ads=['YOUR ADS!','MATCH DAY!','WELCOME','LIVE SKOR'];
   for(let i=0;i<7;i++){c.fillStyle=['#ffa53a','#5fd068','#6f9bff','#ff6b6b'][i%4];c.fillText(ads[i%4],i*92-(f*4)%368,71);}
 }
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(!document.hidden){standTick++;drawStand();}},400);
