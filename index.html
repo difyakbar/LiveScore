@@ -233,6 +233,9 @@ body{height:100dvh}main,main.tall{grid-template-rows:auto minmax(0,1fr)}
 #pkmsg{min-height:2.9em;font-weight:700}
 .pkbtn{width:100%;margin-bottom:8px;background:var(--olive);color:#fff}
 [hidden]{display:none!important}
+#pop{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(260px,86%);background:#152a78;color:#fff;border:4px solid #fff;box-shadow:8px 8px 0 #040a28;padding:14px;text-align:center}
+#pop p{margin:4px 0 10px}#pop .pkbtn{background:#e8690b;margin:0}
+#pop .x{position:absolute;top:4px;right:4px;padding:2px 9px;background:#fff;color:#152a78}
 </style>
 </head>
 <body>
@@ -251,6 +254,7 @@ body{height:100dvh}main,main.tall{grid-template-rows:auto minmax(0,1fr)}
 <div class="mode" id="mode"><button data-m="3d">3D</button><button data-m="xi"></button></div>
 <div id="squad" hidden></div>
 <div id="card" hidden></div>
+<div id="pop" role="dialog" aria-label="Mini game" hidden></div>
 </div></section>
 <div class="right"><div class="card" id="detail"></div></div>
 </main>
@@ -314,7 +318,7 @@ async function refresh(){
     :`${t('Updated','Diperbarui')} ${jam} WIB, ${t('refreshes every','otomatis setiap')} ${live?t('15 seconds','15 detik'):t('60 seconds','60 detik')}.`;
   render();
   const fin=matches.find(m=>was.get(m.id)==='in'&&m.state==='post'&&!off(m));
-  if(fin&&!$('pk').open)openPK(fin);
+  if(fin){pkFin=fin.id;pkHidden.delete(fin.id);}
   if(openId){renderDetail();loadDetail();}
   timer=setTimeout(refresh,live?15000:60000);
 }
@@ -481,6 +485,7 @@ function renderDetail(){
   const tops=[...$('detail').querySelectorAll('.slide')].map(x=>x.scrollTop);
   $('detail').innerHTML=`<nav>${Object.entries(names).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${v}</button>`).join('')}</nav><div class="slider">${Object.keys(names).map(k=>`<div class="slide">${(info&&make[k]())||empty}</div>`).join('')}</div>`;
   if(m.state==='post'&&!off(m))$('detail').insertAdjacentHTML('afterbegin',`<button class="pkbtn" data-pk>⚽ ${t('Play penalty shootout','Main adu penalti')}</button>`);
+  popPK();
   const sl=$('detail').querySelector('.slider'),keys=Object.keys(names);
   sl.querySelectorAll('.slide').forEach((x,i)=>x.scrollTop=tops[i]||0);
   sl.scrollLeft=keys.indexOf(tab)*sl.clientWidth;
@@ -504,7 +509,7 @@ async function loadDetail(){
   if(id===openId&&!info){info={};renderDetail();}
 }
 function show(id){
-  openId=id;info=null;tab='stats';$('card').hidden=true;page=0;$('detail').innerHTML='';tab='stats';render();loadDetail();
+  pkFin=null;pkHidden.delete(id);openId=id;info=null;tab='stats';$('card').hidden=true;page=0;$('detail').innerHTML='';tab='stats';render();loadDetail();
   if(innerWidth<=700)$('board').scrollIntoView({block:'end',behavior:'smooth'});
 }
 $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)show(b.dataset.id);};
@@ -583,7 +588,23 @@ function celebrate(text){
 }
 $('goal').onclick=()=>{$('goal').hidden=true;cancelAnimationFrame(gRaf);};
 // Mini game adu penalti
-let pk=null;
+let pk=null,pkFin=null;
+const pkHidden=new Set();
+function popPK(){
+  const m=matches.find(x=>x.id===(pkFin??openId)),box=$('pop');
+  box.hidden=!m||m.state!=='post'||off(m)||pkHidden.has(m.id);
+  if(box.hidden)return;
+  if(box.dataset.key===m.id+lang)return;
+  box.dataset.key=m.id+lang;
+  box.innerHTML=`<button class="x" data-x aria-label="${t('Close','Tutup')}">✕</button><p>${t('Full time','Pertandingan selesai')}<br><b>${esc(m.home.team.abbreviation)} ${esc(m.home.score)}–${esc(m.away.score)} ${esc(m.away.team.abbreviation)}</b></p><button class="pkbtn" data-go>⚽ ${t('Play penalty shootout','Main adu penalti')}</button>`;
+}
+$('pop').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=pkFin??openId;
+  pkHidden.add(id);pkFin=null;
+  if('go' in b.dataset)openPK(matches.find(m=>m.id===id));
+  popPK();
+};
 function openPK(m){
   clearTimeout(pk?.wait);cancelAnimationFrame(pk?.raf);
   pk={m};
@@ -647,10 +668,8 @@ function cup(c,now){
   c.fillStyle='#000';c.fillText('JUARA!',81,15);c.fillStyle=f%2?'#fd0':'#fff';c.fillText('JUARA!',80,14);
 }
 function marker(c,x,y,now){
-  const b=now/250&1,label=t('YOU','KAMU');
-  c.fillStyle='#000';c.fillRect(x-14,y-13+b,28,8);
-  c.font='6px "Press Start 2P",monospace';c.textAlign='center';c.fillStyle='#fd0';c.fillText(label,x,y-6+b);
-  [7,5,3,1].forEach((w,i)=>c.fillRect(x-(w>>1),y-4+i+b,w,1));
+  const b=now/250&1;
+  c.fillStyle='#fd0';[5,3,1].forEach((w,i)=>c.fillRect(x-(w>>1),y-3+i+b,w,1));
 }
 function scene(now){
   const cv=$('pkc');if(!cv||!$('pk').open)return;
