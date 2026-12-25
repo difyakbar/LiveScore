@@ -222,7 +222,7 @@ body{height:100dvh}main,main.tall{grid-template-rows:auto minmax(0,1fr)}
 @keyframes fly{from{transform:translate(-50vw,30vh) rotate(-720deg)}}
 @media(prefers-reduced-motion:reduce){.gbox,.gbox *{animation:none!important}}
 .ball{width:clamp(72px,18vw,120px);margin:0 auto 10px}.ball svg{display:block;width:100%}
-#pk{width:min(440px,94vw);border:0;border-radius:16px;padding:14px;background:var(--card);color:var(--ink);text-align:center}
+#pk{width:min(960px,98vw,calc((100vh - 210px)*1.45 + 28px));min-width:min(340px,98vw);max-width:98vw;max-height:98vh;border:0;border-radius:16px;padding:14px;background:var(--card);color:var(--ink);text-align:center}
 #pk::backdrop{background:#000b}
 .pksc{display:grid;grid-template-columns:1fr auto;gap:4px 8px;text-align:left;margin:8px 0}
 .pkg{position:relative;aspect-ratio:160/110;border:4px solid var(--ink)}
@@ -595,7 +595,7 @@ const pkTeam=i=>[pk.m.home,pk.m.away][i];
 const pkColor=i=>{const c=pkTeam(i).team.color||'';return /^[0-9a-f]{6}$/i.test(c)?'#'+c:['#8a1650','#2457a6'][i];};
 const pkName=i=>esc(pkTeam(i).team.shortDisplayName);
 function startPK(me){
-  Object.assign(pk,{me,shots:[[],[]],turn:0,busy:false,over:false});
+  Object.assign(pk,{me,cup:null,shots:[[],[]],turn:0,busy:false,over:false});
   $('pk').innerHTML=`<h2>${t('Penalty shootout','Adu penalti')}</h2><div class="pksc" id="pksc"></div><div class="pkg"><div class="pknet">${[0,1,2,3,4,5].map(z=>`<button data-z="${z}" aria-label="${[t('Top','Atas'),t('Bottom','Bawah')][z/3|0]} ${[t('left','kiri'),t('centre','tengah'),t('right','kanan')][z%3]}"></button>`).join('')}</div><canvas id="pkc" width="160" height="110"></canvas></div><p id="pkmsg" aria-live="polite"></p><button data-again>${t('Play again','Main lagi')}</button> <button data-close>${t('Close','Tutup')}</button>`;
   readyPK();
 }
@@ -626,9 +626,37 @@ function sprite(c,name,x,y,col,flip,rot){
   c.restore();
 }
 const lerp=(a,b,t)=>a+(b-a)*Math.min(1,Math.max(0,t));
+function cup(c,now){
+  const {w,start}=pk.cup,col=pkColor(w),ms=now-start,f=now/180|0;
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const box=(x,y,wd,h,k)=>{c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),wd,h);};
+  const jump=i=>calm?0:Math.abs(Math.sin(now/160+i*1.7))*6;
+  box(0,0,160,30,'#1b1f4a');
+  for(let i=0;i<240;i++)box(i%40*4,(i/40|0)*4+2-((i+f)%3?0:2),3,3,['#e44','#fd0','#4af','#eee','#7c5'][i*7%5]);
+  for(let i=0;i<8;i++)box(0,26+i*11,160,11,i%2?'#3d9140':'#49a64b');
+  // sepuluh rekan setim dalam dua baris
+  for(let i=0;i<10;i++)sprite(c,(f+i)%4?'cheer':'stand',i<5?18+i*31:28+(i-5)*26,(i<5?52:74)-jump(i),col,i%2);
+  // kapten mengangkat piala
+  const up=Math.min(1,ms/900),y=96-jump(0)/2,cy=y-6-up*16;
+  sprite(c,'cheer',80,y,col);
+  box(73,cy-9,14,7,'#ffd21f');box(75,cy-2,10,2,'#ffd21f');box(78,cy,4,4,'#c99400');box(74,cy+4,12,3,'#ffd21f');
+  box(69,cy-8,4,2,'#ffd21f');box(87,cy-8,4,2,'#ffd21f');box(75,cy-8,2,4,'#fff');
+  // konfeti
+  for(let i=0;i<70;i++)box((i*37+Math.sin(now/300+i)*6+160)%160,calm?i*13%110:(i*53+ms*(.02+i%5*.006))%116-6,2,3,['#ff4d8d','#ffd21f','#4db8ff','#fff','#2bf0b0'][i%5]);
+  c.font='10px "Press Start 2P",monospace';c.textAlign='center';
+  c.fillStyle='#000';c.fillText('JUARA!',81,15);c.fillStyle=f%2?'#fd0':'#fff';c.fillText('JUARA!',80,14);
+}
+function marker(c,x,y,now){
+  const b=now/250&1,label=t('YOU','KAMU');
+  c.fillStyle='#000';c.fillRect(x-14,y-13+b,28,8);
+  c.font='6px "Press Start 2P",monospace';c.textAlign='center';c.fillStyle='#fd0';c.fillText(label,x,y-6+b);
+  [7,5,3,1].forEach((w,i)=>c.fillRect(x-(w>>1),y-4+i+b,w,1));
+}
 function scene(now){
   const cv=$('pkc');if(!cv||!$('pk').open)return;
-  const c=cv.getContext('2d'),k=pk.kick,ms=k?now-k.start:0,f=now/180|0;
+  const c=cv.getContext('2d');
+  if(pk.cup){cup(c,now);pk.raf=requestAnimationFrame(scene);return;}
+  const k=pk.kick,ms=k?now-k.start:0,f=now/180|0;
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h);};
   const side=pk.turn===0?pk.me:1-pk.me,sc=pkColor(side),kc=pkColor(1-side);
@@ -647,7 +675,9 @@ function scene(now){
   const x=i=>40+(i%3)*40,y=i=>i<3?32:58;
   // kiper: melompat-lompat lalu terbang
   const d=k?lerp(0,1,(ms-650)/350):0;
+  let kx=80,ky=60;
   if(d){
+    kx=lerp(80,x(k.dive),d);ky=lerp(60,y(k.saved?k.shot:k.dive)+6,d);
     const dir=k.dive%3-1,ty=y(k.saved?k.shot:k.dive);
     sprite(c,dir?'keep':'cheer',lerp(80,x(k.dive),d),lerp(60,ty+(dir?4:6),d),kc,dir<0,dir*d*1.4);
   }else sprite(c,'keep',80+Math.round(Math.sin(now/220)*5),60-(f%2),kc);
@@ -668,6 +698,8 @@ function scene(now){
   }
   box(bx-size/2,by-size/2,size,size,'#fff');box(bx-1,by-1,2,2,'#111');
   sprite(c,pose,px,py,sc);
+  if(pk.turn===0)marker(c,Math.round(px),Math.round(py)-12,now);
+  else marker(c,Math.round(kx),Math.max(14,Math.round(ky)-12),now);
   if(done){
     const t1=k.wide?'MELAMBUNG!':k.saved?'SAVE!':'GOOOL!';
     c.font='12px "Press Start 2P",monospace';c.textAlign='center';
@@ -702,7 +734,7 @@ function kickPK(z){
   pk.wait=setTimeout(()=>{
     scorePK();
     $('pkmsg').textContent=wide?t('Over the bar!','Melambung di atas gawang!'):saved?t('Saved!','Ditepis kiper!'):t('GOAL!','GOL!');
-    if(pk.over){const w=ga>gb?0:1;$('pkmsg').textContent=`${w===pk.me?t('You win!','Kamu menang!'):t('You lose.','Kamu kalah.')} ${pkTeam(w).team.shortDisplayName} ${Math.max(ga,gb)}–${Math.min(ga,gb)}`;return;}
+    if(pk.over){const w=ga>gb?0:1;pk.cup={w,start:performance.now()};document.querySelector('#pk .pknet').hidden=true;[523,523,523,698,880,1047].forEach((n,i)=>beep(n,.16,i*.15));$('pkmsg').textContent=`${w===pk.me?t('You win!','Kamu menang!'):t('You lose.','Kamu kalah.')} ${pkTeam(w).team.shortDisplayName} ${Math.max(ga,gb)}–${Math.min(ga,gb)}`;return;}
     pk.turn=1-pk.turn;readyPK();
   },2400);
 }
