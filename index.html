@@ -279,7 +279,10 @@ select#leagues option:checked{background:#1f4fc4}
 .stand{position:absolute;display:block;pointer-events:none;left:-14px;width:calc(100% + 28px);height:136px;bottom:calc(100% + 16px);transform-origin:bottom;transform:rotateX(-42deg);transition:opacity .3s;image-rendering:pixelated;box-shadow:0 0 0 3px #111a45}
 /* simulasi gerak pemain saat live */
 #p3 .pl{transition:left 1.2s linear,top 1.2s linear,transform .5s}
-#bl{position:absolute;transform:translate3d(-50%,-50%,4px);transition:left .9s,top .9s;pointer-events:none}
+#bl{position:absolute;width:0;height:0;transform-style:preserve-3d;transition:left .9s,top .9s;pointer-events:none}
+#bl i{position:absolute;left:-14px;top:-7px;width:28px;height:14px;background:radial-gradient(closest-side,#000a 55%,#0000);transform:translateZ(1px)}
+#bl canvas{position:absolute;left:0;top:0;width:24px;height:24px;image-rendering:pixelated;transform-origin:50% 100%;transform:translate3d(-50%,-100%,3px) rotateZ(calc(-1 * var(--z,-18deg))) rotateX(calc(-1 * var(--x,52deg)))}
+@media(max-width:700px){#bl canvas{width:17px;height:17px}#bl i{left:-10px;top:-5px;width:20px;height:10px}}
 #sim{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:3;background:#000a;color:#fff;padding:2px 8px;font-size:.7rem;white-space:nowrap;pointer-events:none}
 #rpt{position:absolute;left:8px;right:8px;bottom:70px;z-index:3;margin:0 auto;width:fit-content;max-width:calc(100% - 16px);background:#000c;color:#fff;padding:4px 8px;font-size:.72rem;text-align:center;pointer-events:none}
 @media(max-width:700px){#rp{position:absolute;left:0;bottom:calc(100% + 4px)}#sim{bottom:74px}#rpt{bottom:100px}}
@@ -991,6 +994,24 @@ $('q').oninput=render;
 // Simulasi gerak: perkiraan dari komentar ESPN, bukan posisi asli pemain
 let langkah=0;
 let replay=null,rpTimer;
+// bola 3D piksel: bola bercorak 12 bidang hitam yang diputar dan diberi bayangan
+let sudut=0,gulir=0,kunciBola='';
+const titik=(()=>{const f=1.618,n=Math.hypot(1,f);return [-1,1].flatMap(a=>[-1,1].flatMap(c=>[[0,a,c*f],[a,c*f,0],[c*f,0,a]])).map(v=>v.map(x=>x/n));})();
+function putarBola(){
+  const g=document.querySelector('#bl canvas')?.getContext('2d');if(!g)return;
+  const cs=Math.cos(sudut),sn=Math.sin(sudut),warna=['#111322','#6d7388','#aeb4c6','#e4e7f0','#ffffff'];
+  g.clearRect(0,0,16,16);
+  for(let j=0;j<16;j++)for(let i=0;i<16;i++){
+    const x=(i-7.5)/8,y=(j-7.5)/8,r=x*x+y*y;
+    if(r>1)continue;
+    const z=Math.sqrt(1-r),px=x*cs+z*sn,pz=z*cs-x*sn,py=y*.9-pz*.436,qz=y*.436+pz*.9;
+    const hitam=titik.some(v=>px*v[0]+py*v[1]+qz*v[2]>.9);
+    const cahaya=Math.max(0,-x*.5-y*.62+z*.6);
+    g.fillStyle=r>.8?warna[0]:hitam?(cahaya>.85?warna[1]:warna[0]):warna[cahaya>.8?4:cahaya>.45?3:cahaya>.15?2:1];
+    g.fillRect(i,j,1,1);
+  }
+}
+setInterval(()=>{if(!document.hidden&&performance.now()<gulir){sudut+=.45;putarBola();}},70);
 const isGol=s=>/^(Goal!|Own Goal)/i.test(s);
 function skorReplay(m,sampai=replay){
   if(sampai==null)return null;
@@ -1060,17 +1081,44 @@ function gerak(){
   $('sim').hidden=!aktif;
   $('sim').textContent=t('Simulated movement, not real positions','Ilustrasi gerak, bukan posisi asli');
   const b=aktif?posisiBola(m,replay??undefined):null;
-  pemain.forEach((el,i)=>{
+  const semua=[...pemain].map((el,i)=>{
     el.dataset.d??=parseFloat(el.style.getPropertyValue('--d'));
     el.dataset.l??=parseFloat(el.style.getPropertyValue('--l'));
-    let d=+el.dataset.d,l=+el.dataset.l;
-    if(aktif){
-      const kiper=d<=7||d>=93;
-      d=clamp(d+(b.x-50)*(kiper?.08:.55)+Math.sin(langkah+i*2.1)*(kiper?.5:2),3,97);
-      l=clamp(l+(b.y-l)*(kiper?.1:.2)+Math.cos(langkah*.8+i*1.3)*(kiper?.5:2.5),5,95);
+    el.dataset.t??=+el.dataset.d<50?'h':'a';
+    const d=+el.dataset.d,l=+el.dataset.l,home=el.dataset.t==='h';
+    return {el,i,d,l,home,x:d,y:l,kiper:d<=7||d>=93};
+  });
+  if(aktif){
+    for(const home of [true,false]){
+      const tim=semua.filter(p=>p.home===home&&!p.kiper);
+      if(!tim.length)continue;
+      const dalam=p=>home?p.d:100-p.d;                  // jarak dari gawang sendiri
+      const min=Math.min(...tim.map(dalam)),rentang=Math.max(...tim.map(dalam))-min||1;
+      const bx=home?b.x:100-b.x;
+      const belakang=clamp(15+bx*.35,18,46);             // garis pertahanan naik-turun
+      tim.forEach(p=>{
+        const x=belakang+(dalam(p)-min)/rentang*44;
+        p.x=(home?x:100-x)+Math.sin(langkah*.9+p.i*2.1)*4;
+        p.y=50+(p.l-50)*1.15+(b.y-50)*.15+Math.cos(langkah*.7+p.i*1.7)*5+(home?-3:3);
+      });
+      // hanya dua pemain terdekat yang mengejar bola
+      [...tim].sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y)).slice(0,2).forEach((p,n)=>{
+        const k=n?.5:.85;
+        p.x+=(b.x+(home?-4:4)-p.x)*k;p.y+=(b.y+(n?9:0)-p.y)*k;
+      });
     }
-    el.style.setProperty('--d',d+'%');
-    el.style.setProperty('--l',l+'%');
+    semua.filter(p=>p.kiper).forEach(p=>{p.x=p.d+(b.x-50)*.05;p.y=p.l+(b.y-50)*.2;});
+    // jaga jarak antarpemain supaya tidak bertumpuk
+    for(let n=0;n<8;n++)for(let i=0;i<semua.length;i++)for(let j=i+1;j<semua.length;j++){
+      const p=semua[i],q=semua[j],dx=(q.x-p.x)*1.05||.1,dy=(q.y-p.y)*.68,jarak=Math.hypot(dx,dy);
+      if(jarak>=8)continue;
+      const dorong=(8-jarak)/jarak/2,mx=dx*dorong/1.05,my=dy*dorong/.68;
+      p.x=clamp(p.x-mx,3,97);p.y=clamp(p.y-my,6,95);q.x=clamp(q.x+mx,3,97);q.y=clamp(q.y+my,6,95);
+    }
+  }
+  semua.forEach(p=>{
+    p.el.style.setProperty('--d',clamp(p.x,3,97)+'%');
+    p.el.style.setProperty('--l',clamp(p.y,6,95)+'%');
   });
   if(c){
     const sk=skorReplay(m),sc=document.querySelector('#board .sc'),tm=document.querySelector('#board .tm');
@@ -1085,8 +1133,17 @@ function gerak(){
   }
   let bola=$('bl');
   if(!aktif){bola?.remove();return;}
-  if(!bola){$('p3').insertAdjacentHTML('beforeend','<i class="bola" id="bl"></i>');bola=$('bl');}
+  if(!bola){
+    $('p3').insertAdjacentHTML('beforeend','<div id="bl" role="img" aria-label="Bola"><i></i><canvas width="16" height="16"></canvas></div>');
+    bola=$('bl');putarBola();
+  }
+  const kunci=b.x+','+b.y;
   bola.style.left=b.x+'%';bola.style.top=b.y+'%';
+  if(kunciBola&&kunci!==kunciBola){          // melambung saat berpindah
+    gulir=performance.now()+900;
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches)bola.querySelector('canvas').animate([{translate:'0 0 0'},{translate:'0 0 30px'},{translate:'0 0 0'}],{duration:900,easing:'ease-in-out'});
+  }
+  kunciBola=kunci;
 }
 setInterval(()=>{if(!document.hidden){langkah++;gerak();}},1200);
 function tutupGol(){clearTimeout(gEnd);cancelAnimationFrame(gRaf);$('goal').hidden=true;standGoal=0;}
