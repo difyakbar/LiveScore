@@ -238,7 +238,13 @@ body{height:100dvh}main,main.tall{grid-template-rows:auto minmax(0,1fr)}
 #pop .x{position:absolute;top:4px;right:4px;padding:2px 9px;background:#fff;color:#152a78}
 .tbl{width:100%;border-collapse:collapse;font-size:.75rem;margin-bottom:12px}
 .tbl th,.tbl td{padding:4px 2px;text-align:center;border-bottom:1px solid var(--line)}
-.tbl .tm{text-align:left;width:100%}.tbl img{width:16px;height:16px;vertical-align:middle;margin-right:4px}
+.tbl img{width:16px;height:16px;vertical-align:middle;margin-right:4px}
+.bola{display:inline-block;width:14px;height:14px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='1' height='1' fill='%23111'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%23111'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23111'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23fff'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%23fff'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%23fff'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%23fff'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%23111'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%23111'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23fff'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23fff'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%23fff'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%23fff'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%23111'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%23111'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%23fff'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%23111'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23fff'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%23111'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%23111'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%23fff'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23fff'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23fff'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%23fff'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%23111'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%23111'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%23111'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%23fff'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23fff'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%23fff'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%23fff'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23111'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%23111'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%23111'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23fff'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%23fff'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%23111'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%23111'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%23111'/%3E%3C/svg%3E") center/contain no-repeat;image-rendering:pixelated}
+#pk button:not([data-z]),#pop .pkbtn{background:#1f4fc4;color:#fff}
+#pk button:not([data-z]):is(:hover,:focus-visible,:active),#pop .pkbtn:is(:hover,:focus-visible,:active){background:#e8690b;color:#fff}
+.tbl .tn{text-align:left;width:100%;background:none;color:inherit}
+.zn{display:inline-block;width:4px;height:16px;margin-right:4px;vertical-align:middle;background:var(--z,transparent)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.7rem;margin:-6px 0 14px}
 </style>
 </head>
 <body>
@@ -352,6 +358,33 @@ async function loadTable(code){
   tables[code]??=null;
   if(view==='table')render();
 }
+// zona dari catatan ESPN; bila tidak ada, pakai pembagian umum liga domestik
+function zone(e,i,code,n){
+  const note=e.note?.description;
+  const Z={ucl:['#22c1ff','Champions League'],uel:['#ff9f1a','Europa League'],uecl:['#2fd36b','Conference League'],po:['#ff7ab8',t('Relegation play-off','Play-off degradasi')],rel:['#ff2b2b',t('Relegation','Degradasi')]};
+  if(note){
+    if(/relegat/i.test(note))return /play/i.test(note)?Z.po:Z.rel;
+    if(code!=='uefa.champions'){
+      if(/champions/i.test(note))return Z.ucl;
+      if(/conference/i.test(note))return Z.uecl;
+      if(/europa/i.test(note))return Z.uel;
+    }
+    const col=String(e.note.color||'').replace('#','');
+    return [/elimin/i.test(note)?'#ff2b2b':/^[0-9a-f]{6}$/i.test(col)?'#'+col:'#aaa',esc(note)];
+  }
+  if(code==='uefa.champions')return null;
+  if(i<4)return Z.ucl;
+  if(i===4)return Z.uel;
+  if(i===5)return Z.uecl;
+  if(code==='ger.1'&&i===n-3)return Z.po;
+  if(i>=n-(code==='ger.1'?2:3))return Z.rel;
+  return null;
+}
+function legend(g,code){
+  const all=[...g.standings.entries].sort((a,b)=>(a.stats.find(x=>x.name==='rank')?.value??0)-(b.stats.find(x=>x.name==='rank')?.value??0));
+  const seen=new Map(all.map((e,i)=>zone(e,i,code,all.length)).filter(Boolean).map(z=>[z[1],z[0]]));
+  return `<div class="leg">${[...seen].map(([name,col])=>`<span><i class="zn" style="--z:${col}"></i>${name}</span>`).join('')}</div>`;
+}
 function standings(q){
   return Object.keys(LEAGUES).filter(c=>league==='all'||c===league).map(code=>{
     loadTable(code);
@@ -362,8 +395,8 @@ function standings(q){
       const rows=[...g.standings.entries].sort((a,b)=>(val(a,'rank')?.value??0)-(val(b,'rank')?.value??0))
         .map((e,i)=>({e,i})).filter(({e})=>e.team.displayName.toLowerCase().includes(q));
       if(!rows.length)return '';
-      return `<table class="tbl"><tr><th>#</th><th class="tm">${t('Team','Tim')}</th>${[t('P','M'),t('W','Mn'),t('D','S'),t('L','K'),t('GD','SG'),t('Pts','Poin')].map(h=>`<th>${h}</th>`).join('')}</tr>`+
-        rows.map(({e,i})=>`<tr><td>${i+1}</td><td class="tm">${e.team.logos?.[0]?`<img src="${esc(e.team.logos[0].href)}" alt="">`:''}${esc(e.team.shortDisplayName||e.team.displayName)}</td>${['gamesPlayed','wins','ties','losses','pointDifferential','points'].map(n=>`<td>${n==='points'?'<b>':''}${esc(val(e,n)?.displayValue??'-')}${n==='points'?'</b>':''}</td>`).join('')}</tr>`).join('')+'</table>';
+      return `<table class="tbl"><tr><th>#</th><th class="tn">${t('Team','Tim')}</th>${[t('P','M'),t('W','Mn'),t('D','S'),t('L','K'),t('GD','SG'),t('Pts','Poin')].map(h=>`<th>${h}</th>`).join('')}</tr>`+
+        rows.map(({e,i})=>`<tr><td>${i+1}</td><td class="tn"><i class="zn" style="--z:${zone(e,i,code,g.standings.entries.length)?.[0]||'transparent'}" title="${zone(e,i,code,g.standings.entries.length)?.[1]||''}"></i>${e.team.logos?.[0]?`<img src="${esc(e.team.logos[0].href)}" alt="">`:''}${esc(e.team.shortDisplayName||e.team.displayName)}</td>${['gamesPlayed','wins','ties','losses','pointDifferential','points'].map(n=>`<td>${n==='points'?'<b>':''}${esc(val(e,n)?.displayValue??'-')}${n==='points'?'</b>':''}</td>`).join('')}</tr>`).join('')+'</table>'+legend(g,code);
     }).join('');
   }).join('');
 }
@@ -438,7 +471,7 @@ const side=p=>/-L/.test(p)?-1:/-R/.test(p)?1:/^L|^AM-?L|^W?L/.test(p)?-2:/^R|^W?
 function marks(id){
   return (info.keyEvents||[]).filter(e=>e.participants?.[0]?.athlete?.id===id).map(e=>{
     const x=e.type?.text||'';
-    return e.scoringPlay&&!/own/i.test(x)?'⚽':/red card/i.test(x)?'🟥':/yellow card/i.test(x)?'🟨':'';
+    return e.scoringPlay&&!/own/i.test(x)?'<i class="bola" role="img" aria-label="Gol"></i>':/red card/i.test(x)?'🟥':/yellow card/i.test(x)?'🟨':'';
   }).join('');
 }
 const people={};
@@ -519,7 +552,6 @@ function renderDetail(){
   const make={stats:()=>stats(m),lineup:()=>{const x=lineup();return x&&`<div class="teams">${x}</div>`;},events,text:()=>[...(info.commentary||[])].reverse().map(c=>`<div class="line"><b>${esc(c.time?.displayValue)}</b><span>${esc(c.text)}</span></div>`).join('')};
   const tops=[...$('detail').querySelectorAll('.slide')].map(x=>x.scrollTop);
   $('detail').innerHTML=`<nav>${Object.entries(names).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${v}</button>`).join('')}</nav><div class="slider">${Object.keys(names).map(k=>`<div class="slide">${(info&&make[k]())||empty}</div>`).join('')}</div>`;
-  if(m.state==='post'&&!off(m))$('detail').insertAdjacentHTML('afterbegin',`<button class="pkbtn" data-pk>⚽ ${t('Play penalty shootout','Main adu penalti')}</button>`);
   popPK();
   const sl=$('detail').querySelector('.slider'),keys=Object.keys(names);
   sl.querySelectorAll('.slide').forEach((x,i)=>x.scrollTop=tops[i]||0);
@@ -631,7 +663,7 @@ function popPK(){
   if(box.hidden)return;
   if(box.dataset.key===m.id+lang)return;
   box.dataset.key=m.id+lang;
-  box.innerHTML=`<button class="x" data-x aria-label="${t('Close','Tutup')}">✕</button><p>${t('Full time','Pertandingan selesai')}<br><b>${esc(m.home.team.abbreviation)} ${esc(m.home.score)}–${esc(m.away.score)} ${esc(m.away.team.abbreviation)}</b></p><button class="pkbtn" data-go>⚽ ${t('Play penalty shootout','Main adu penalti')}</button>`;
+  box.innerHTML=`<button class="x" data-x aria-label="${t('Close','Tutup')}">✕</button><p>${t('Full time','Pertandingan selesai')}<br><b>${esc(m.home.team.abbreviation)} ${esc(m.home.score)}–${esc(m.away.score)} ${esc(m.away.team.abbreviation)}</b></p><button class="pkbtn" data-go><i class="bola"></i> ${t('Play penalty shootout','Main adu penalti')}</button>`;
 }
 $('pop').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -706,6 +738,7 @@ function marker(c,x,y,now){
   const b=now/250&1;
   c.fillStyle='#fd0';[5,3,1].forEach((w,i)=>c.fillRect(x-(w>>1),y-3+i+b,w,1));
 }
+const ballImg=new Image();ballImg.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='1' height='1' fill='%23111'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%23111'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23111'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23fff'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%23fff'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%23fff'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%23fff'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%23111'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%23111'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23fff'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23fff'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%23fff'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%23fff'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%23111'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%23111'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%23fff'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%23111'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23fff'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%23111'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%23111'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%23fff'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23fff'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23fff'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%23fff'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%23111'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%23111'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%23111'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%23fff'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23fff'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%23fff'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%23fff'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23111'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%23111'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%23111'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23fff'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%23fff'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%23111'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%23111'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%23111'/%3E%3C/svg%3E";
 function scene(now){
   const cv=$('pkc');if(!cv||!$('pk').open)return;
   const c=cv.getContext('2d');
@@ -750,7 +783,7 @@ function scene(now){
     if(p<1)for(let i=1;i<4;i++)box(lerp(80,tx,p-i*.09)-1,lerp(94,ty,p-i*.09)-1,3,3,'#fff6');
     else if(k.saved){const q=(ms-1050)/500;bx=lerp(tx,tx+(tx<80?-22:22),q);by=lerp(ty,78,q);}
   }
-  box(bx-size/2,by-size/2,size,size,'#fff');box(bx-1,by-1,2,2,'#111');
+  c.imageSmoothingEnabled=false;c.drawImage(ballImg,Math.round(bx-size/2)-1,Math.round(by-size/2)-1,size+2,size+2);
   sprite(c,pose,px,py,sc);
   if(pk.turn===0)marker(c,Math.round(px),Math.round(py)-12,now);
   else marker(c,Math.round(kx),Math.max(14,Math.round(ky)-12),now);
@@ -800,7 +833,6 @@ $('pk').onclick=e=>{
   else if('close' in b.dataset)$('pk').close();
 };
 $('pk').onclose=()=>{clearTimeout(pk?.wait);cancelAnimationFrame(pk?.raf);};
-$('detail').addEventListener('click',e=>{if(e.target.closest('[data-pk]'))openPK(matches.find(m=>m.id===openId));});
 $('q').oninput=render;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 render();
