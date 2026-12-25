@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Skor Malam: live score dan jadwal bola</title>
+<title>Live Skor</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#d9dbd6;--shell:#eef0ec;--card:#fff;--ink:#1d211a;--mute:#7b8075;--line:#e1e4dc;--olive:#5f7a2e;--soft:#dde5cc;--blue:#3d63c9}
@@ -188,12 +188,28 @@ button[aria-pressed=true]{background:#e8690b;border-color:#fff;color:#fff}.row.o
 footer{background:#08123f;color:#fff;padding:4px 8px}h1{text-shadow:2px 2px 0 #e8690b}
 .filters{grid-template-columns:1fr}
 #p3 .fig{width:34px}@media(max-width:700px){#p3 .fig{width:21px}}
+
+.head{grid-area:head;padding:8px 4px;border-bottom:4px solid #fff}.head h1{font-size:clamp(1.4rem,5vw,2.6rem);text-shadow:4px 4px 0 #e8690b;margin:6px 0}
+.head button{font-size:.9rem;padding:8px 12px}
+#detail{display:flex;flex-direction:column;height:640px;max-height:80vh;margin:0}
+#detail>nav{flex:none}
+.slider{flex:1;min-height:0;align-items:stretch}
+.slide{overflow-y:auto;min-height:0;padding:0 6px 8px 2px}
+.slide .duo{grid-template-columns:56px 1fr 56px;margin:6px 0}.slide .gauge{width:56px}.slide .gauge b{font-size:.9rem}
+.slide .stat{margin:6px 0;font-size:.8rem}.slide .stat b{font-size:.9rem}.slide .bars i{height:5px}.slide h3{margin:12px 0 4px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.78rem}.teams .line{justify-content:flex-start}
+main,main.tall{grid-template-areas:"head head head" "side stage right"}
+@media(min-width:1101px) and (min-height:650px){
+body{height:100dvh}main,main.tall{grid-template-rows:auto minmax(0,1fr)}
+.right{display:flex;flex-direction:column;overflow:hidden}#detail{height:100%;max-height:none}}
+@media(max-width:1100px){main,main.tall{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head" "stage stage" "side right"}#list{max-height:none;overflow:visible}}
+@media(max-width:700px){main,main.tall{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "right" "side"}}
 </style>
 </head>
 <body>
 <main>
+<header class="head"><h1>Live Skor</h1><nav id="lang" aria-label="Language"><button data-l="en">EN</button><button data-l="id">ID</button></nav></header>
 <aside>
-<div class="head"><h1>Skor Malam</h1><nav id="lang" aria-label="Language"><button data-l="en">EN</button><button data-l="id">ID</button></nav></div>
 <p id="status" aria-live="polite">Loading matches…</p>
 <div class="filters"><nav id="views" aria-label="View"></nav><select id="leagues" aria-label="League"></select></div>
 <input id="q" type="search" placeholder="Cari nama tim" aria-label="Cari nama tim">
@@ -333,12 +349,11 @@ function stats(m){
     const body=Object.entries(keys).filter(([k])=>h[k]!=null&&a[k]!=null).map(([k,n])=>bar(t(...n),h[k],a[k])).join('');
     if(body)slides.push([t(en,id),body]);
   });
-  page=Math.min(page,slides.length-1);
-  return `<div class="pager"><button data-go="-1" aria-label="${t('Previous','Sebelumnya')}">‹</button><div class="dots">${slides.map((x,i)=>`<i class="${i===page?'on':''}"></i>`).join('')}</div><button data-go="1" aria-label="${t('Next','Berikutnya')}">›</button></div><div class="slider">${slides.map(([n,b])=>`<div class="slide"><h3>${n}</h3>${b}</div>`).join('')}</div>`;
+  return slides.map(([n,b],i)=>`${i?`<h3>${n}</h3>`:''}${b}`).join('');
 }
 const lineup=()=>(info.rosters||[]).map(r=>{
   const p=(r.roster||[]).filter(x=>x.starter);
-  return p.length?`<h2>${esc(r.team.displayName)}</h2>${p.map(x=>`<div class="line"><b>${esc(x.jersey)}</b>${esc(x.athlete.displayName)}</div>`).join('')}`:'';
+  return p.length?`<div><h4>${esc(r.team.displayName)}</h4>${p.map(x=>`<div class="line"><b>${esc(x.jersey)}</b><span>${esc(x.athlete.displayName)}</span></div>`).join('')}</div>`:'';
 }).join('');
 const events=()=>(info.keyEvents||[]).filter(e=>/goal|card|substitution|penalty/i.test(e.type?.text)).map(e=>`<div class="line"><b>${esc(e.clock?.displayValue)}</b><span>${esc(e.type.text)}: ${esc((e.participants||[]).map(p=>p.athlete.displayName).join(', '))} (${esc(e.team?.displayName)})</span></div>`).join('');
 let mode='3d';
@@ -423,14 +438,18 @@ function renderDetail(){
   const name=(c,k)=>`<div class="nm ${k}" title="${esc(c.team.displayName)}">${esc(c.team.abbreviation||c.team.shortDisplayName)}</div>`;
   const time=m.state==='post'&&!off(m)?'FT':label(m);
   $('board').innerHTML=`<small>${LEAGUES[m.code][0]} ${esc(info?.gameInfo?.venue?.fullName)}</small><div class="tv">${cap(m.home,'h')}${name(m.home,'h')}<div class="sc">${m.state==='pre'||off(m)?'vs':esc(m.home.score)+'–'+esc(m.away.score)}</div>${name(m.away,'a')}${cap(m.away,'a')}<div class="tm">${time}</div></div>`;
-  const content=info?{stats:()=>stats(m),lineup,events}[tab]():'';
-  const keep=$('detail').querySelector('.slider')?.scrollLeft;
-  $('detail').innerHTML=`<nav>${Object.entries({stats:t('Stats','Statistik'),lineup:t('Lineups','Pemain'),events:t('Events','Kejadian')}).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${v}</button>`).join('')}</nav>${content||`<p class="empty">${m.state==='pre'?t('The match has not started. Data appears after kickoff. Open Results to see stats for finished matches.','Pertandingan belum dimulai. Data muncul setelah kickoff. Pilih tab Hasil untuk melihat statistik laga yang sudah selesai.'):info?t('No data for this match.','Data belum tersedia untuk pertandingan ini.'):t('Loading data…','Memuat data…')}</p>`}`;
-  const sl=$('detail').querySelector('.slider');
-  if(sl){
-    sl.scrollLeft=keep??page*sl.clientWidth;
-    sl.onscroll=()=>{page=Math.round(sl.scrollLeft/sl.clientWidth);$('detail').querySelectorAll('.dots i').forEach((d,i)=>d.className=i===page?'on':'');};
-  }
+  const names={stats:t('Stats','Statistik'),lineup:t('Lineups','Pemain'),events:t('Events','Kejadian')};
+  const empty=`<p class="empty">${m.state==='pre'?t('Data appears closer to kickoff.','Data muncul menjelang kickoff.'):info?t('No data for this match.','Data belum tersedia untuk pertandingan ini.'):t('Loading data…','Memuat data…')}</p>`;
+  const make={stats:()=>stats(m),lineup:()=>{const x=lineup();return x&&`<div class="teams">${x}</div>`;},events};
+  const tops=[...$('detail').querySelectorAll('.slide')].map(x=>x.scrollTop);
+  $('detail').innerHTML=`<nav>${Object.entries(names).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${v}</button>`).join('')}</nav><div class="slider">${Object.keys(names).map(k=>`<div class="slide">${(info&&make[k]())||empty}</div>`).join('')}</div>`;
+  const sl=$('detail').querySelector('.slider'),keys=Object.keys(names);
+  sl.querySelectorAll('.slide').forEach((x,i)=>x.scrollTop=tops[i]||0);
+  sl.scrollLeft=keys.indexOf(tab)*sl.clientWidth;
+  sl.onscroll=()=>{
+    const k=keys[Math.round(sl.scrollLeft/sl.clientWidth)];
+    if(k){tab=k;$('detail').querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===k));}
+  };
 }
 async function loadDetail(){
   const id=openId,m=matches.find(x=>x.id===id);
@@ -447,11 +466,14 @@ async function loadDetail(){
   if(id===openId&&!info){info={};renderDetail();}
 }
 function show(id){
-  openId=id;info=null;$('card').hidden=true;page=0;$('detail').innerHTML='';tab='stats';render();loadDetail();
+  openId=id;info=null;tab='stats';$('card').hidden=true;page=0;$('detail').innerHTML='';tab='stats';render();loadDetail();
   if(innerWidth<=700)$('board').scrollIntoView({block:'end',behavior:'smooth'});
 }
 $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)show(b.dataset.id);};
-$('detail').onclick=e=>{const sl=$('detail').querySelector('.slider');if(e.target.dataset.go&&sl)sl.scrollBy({left:e.target.dataset.go*sl.clientWidth,behavior:'smooth'});if(e.target.dataset.tab){tab=e.target.dataset.tab;renderDetail();}};
+$('detail').onclick=e=>{
+  const k=e.target.dataset.tab,sl=$('detail').querySelector('.slider');
+  if(k&&sl)sl.scrollTo({left:['stats','lineup','events'].indexOf(k)*sl.clientWidth,behavior:'smooth'});
+};
 let cam={x:52,z:-18,s:1};
 $('cam').onclick=e=>{
   const c=e.target.dataset.c;if(!c)return;
