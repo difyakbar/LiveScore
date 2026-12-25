@@ -225,12 +225,11 @@ body{height:100dvh}main,main.tall{grid-template-rows:auto minmax(0,1fr)}
 #pk{width:min(440px,94vw);border:0;border-radius:16px;padding:14px;background:var(--card);color:var(--ink);text-align:center}
 #pk::backdrop{background:#000b}
 .pksc{display:grid;grid-template-columns:1fr auto;gap:4px 8px;text-align:left;margin:8px 0}
-.pkg{position:relative;height:230px;background:linear-gradient(#24532f 72%,#3b7d46 72%);border-radius:10px;overflow:hidden}
-.pknet{position:absolute;inset:18px 7% 28% 7%;border:5px solid #fff;border-bottom:0;display:grid;grid-template:1fr 1fr/1fr 1fr 1fr;background:repeating-linear-gradient(90deg,#fff3 0 1px,#0000 1px 14px),repeating-linear-gradient(#fff3 0 1px,#0000 1px 14px)}
-.pknet button{background:none;border:1px dashed #fff5;border-radius:0}.pknet button:hover{background:#fff3}
-.pkk,.pkb{position:absolute;pointer-events:none;transform:translate(-50%,-50%);transition:left .35s,top .35s}
-.pkk{width:42px;height:56px;border-radius:14px 14px 6px 6px;border:2px solid #fff;display:grid;place-items:center}
-.pkb{font-size:26px}
+.pkg{position:relative;aspect-ratio:160/110;border:4px solid var(--ink)}
+.pkg canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.pknet{position:absolute;inset:16.4% 12.5% 34.5%;display:grid;grid-template:1fr 1fr/1fr 1fr 1fr}
+.pknet button{background:none;border:2px dashed #fff4;border-radius:0}.pknet button:hover{background:#fd04}
+#pk h2,#pkmsg,.pksc{font-family:'Pixelify Sans',monospace}
 #pkmsg{min-height:2.9em;font-weight:700}
 .pkbtn{width:100%;margin-bottom:8px;background:var(--olive);color:#fff}
 [hidden]{display:none!important}
@@ -586,7 +585,7 @@ $('goal').onclick=()=>{$('goal').hidden=true;cancelAnimationFrame(gRaf);};
 // Mini game adu penalti
 let pk=null;
 function openPK(m){
-  clearTimeout(pk?.wait);
+  clearTimeout(pk?.wait);cancelAnimationFrame(pk?.raf);
   pk={m};
   const d=$('pk');
   d.innerHTML=`<h2>${t('Penalty shootout','Adu penalti')}</h2><p>${esc(m.home.team.displayName)} ${esc(m.home.score)}–${esc(m.away.score)} ${esc(m.away.team.displayName)}</p><p>${t('Pick your team','Pilih tim kamu')}</p>${['home','away'].map((k,i)=>`<button class="pkbtn" data-team="${i}">${esc(m[k].team.displayName)}</button>`).join('')}<button data-close>${t('Close','Tutup')}</button>`;
@@ -597,21 +596,91 @@ const pkColor=i=>{const c=pkTeam(i).team.color||'';return /^[0-9a-f]{6}$/i.test(
 const pkName=i=>esc(pkTeam(i).team.shortDisplayName);
 function startPK(me){
   Object.assign(pk,{me,shots:[[],[]],turn:0,busy:false,over:false});
-  $('pk').innerHTML=`<h2>${t('Penalty shootout','Adu penalti')}</h2><div class="pksc" id="pksc"></div><div class="pkg"><div class="pknet">${[0,1,2,3,4,5].map(z=>`<button data-z="${z}" aria-label="${[t('Top','Atas'),t('Bottom','Bawah')][z/3|0]} ${[t('left','kiri'),t('centre','tengah'),t('right','kanan')][z%3]}"></button>`).join('')}</div><div class="pkk" id="pkk"></div><div class="pkb" id="pkb">⚽</div></div><p id="pkmsg" aria-live="polite"></p><button data-again>${t('Play again','Main lagi')}</button> <button data-close>${t('Close','Tutup')}</button>`;
+  $('pk').innerHTML=`<h2>${t('Penalty shootout','Adu penalti')}</h2><div class="pksc" id="pksc"></div><div class="pkg"><div class="pknet">${[0,1,2,3,4,5].map(z=>`<button data-z="${z}" aria-label="${[t('Top','Atas'),t('Bottom','Bawah')][z/3|0]} ${[t('left','kiri'),t('centre','tengah'),t('right','kanan')][z%3]}"></button>`).join('')}</div><canvas id="pkc" width="160" height="110"></canvas></div><p id="pkmsg" aria-live="polite"></p><button data-again>${t('Play again','Main lagi')}</button> <button data-close>${t('Close','Tutup')}</button>`;
   readyPK();
 }
 function scorePK(){
   $('pksc').innerHTML=[0,1].map(i=>{const s=pk.shots[i];return `<span>${pkName(i)}${i===pk.me?t(' (you)',' (kamu)'):''} ${s.map(g=>g?'🟢':'🔴').join('')}</span><b>${s.filter(Boolean).length}</b>`;}).join('');
 }
-const put=(id,x,y)=>Object.assign($(id).style,{left:x+'%',top:y+'%'});
+// h rambut, s kulit, j kaus, w sarung tangan, p celana, b sepatu
+const SPR={
+  stand:['...hhhh...','...ssss...','...ssss...','..jjjjjj..','.jjjjjjjj.','.s.jjjj.s.','.s.jjjj.s.','...pppp...','...pppp...','...s..s...','...s..s...','..bb..bb..'],
+  run:['...hhhh...','...ssss...','...ssss...','..jjjjjj..','sjjjjjjj..','...jjjjjjs','...jjjj...','...pppp...','..pp..pp..','.ss....s..','bb.....s..','.......bb.'],
+  kick:['...hhhh...','...ssss...','...ssss..s','..jjjjjjj.','.jjjjjjj..','s..jjjj...','...jjjj...','...pppppss','...pp...bb','...s......','...s......','..bb......'],
+  cheer:['w..hhhh..w','s..ssss..s','.s.ssss.s.','.jjjjjjjj.','...jjjj...','...jjjj...','...jjjj...','...pppp...','...pppp...','...s..s...','...s..s...','..bb..bb..'],
+  keep:['...hhhh...','...ssss...','w..ssss..w','sjjjjjjjjs','..jjjjjj..','...jjjj...','...jjjj...','...pppp...','..pppppp..','..ss..ss..','..s....s..','.bb....bb.']
+};
+let audio;
+function beep(freq,dur,delay=0){
+  try{
+    audio??=new AudioContext();
+    const o=audio.createOscillator(),g=audio.createGain(),at=audio.currentTime+delay;
+    o.type='square';o.frequency.value=freq;g.gain.value=.04;
+    o.connect(g).connect(audio.destination);o.start(at);o.stop(at+dur);
+  }catch(e){}
+}
+function sprite(c,name,x,y,col,flip,rot){
+  const pal={h:'#3a2210',s:'#f1b47c',j:col,w:'#fff',p:'#eee',b:'#111'};
+  c.save();c.translate(Math.round(x),Math.round(y));c.rotate(rot||0);if(flip)c.scale(-1,1);
+  SPR[name].forEach((row,j)=>[...row].forEach((k,i)=>{if(pal[k]){c.fillStyle=pal[k];c.fillRect(i*2-10,j*2-12,2,2);}}));
+  c.restore();
+}
+const lerp=(a,b,t)=>a+(b-a)*Math.min(1,Math.max(0,t));
+function scene(now){
+  const cv=$('pkc');if(!cv||!$('pk').open)return;
+  const c=cv.getContext('2d'),k=pk.kick,ms=k?now-k.start:0,f=now/180|0;
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h);};
+  const side=pk.turn===0?pk.me:1-pk.me,sc=pkColor(side),kc=pkColor(1-side);
+  const done=k&&ms>1100,goal=done&&!k.saved&&!k.wide;
+  c.save();
+  if(goal&&ms<1500&&!calm)c.translate(f%2?2:-2,now/40&1);
+  // langit, penonton, rumput
+  box(-2,-2,164,30,'#1b1f4a');
+  for(let i=0;i<240;i++)box(i%40*4+(i/40&1)*2,(i/40|0)*4+2-(goal&&(i+f)%3===0?2:0),3,3,['#e44','#fd0','#4af','#eee','#7c5'][i*7%5]);
+  for(let i=0;i<8;i++)box(-2,26+i*11,164,11,i%2?'#3d9140':'#49a64b');
+  // jaring dan gawang
+  const wob=goal&&ms<1700?f%2*2:0;
+  for(let x=24;x<140;x+=8)box(x+wob,20,1,52,'#cfd8');
+  for(let y=26;y<72;y+=8)box(22,y+wob,116,1,'#cfd8');
+  box(19,17,122,3,'#fff');box(19,17,3,57,'#fff');box(138,17,3,57,'#fff');box(79,94,3,2,'#fff');
+  const x=i=>40+(i%3)*40,y=i=>i<3?32:58;
+  // kiper: melompat-lompat lalu terbang
+  const d=k?lerp(0,1,(ms-650)/350):0;
+  if(d){
+    const dir=k.dive%3-1,ty=y(k.saved?k.shot:k.dive);
+    sprite(c,dir?'keep':'cheer',lerp(80,x(k.dive),d),lerp(60,ty+(dir?4:6),d),kc,dir<0,dir*d*1.4);
+  }else sprite(c,'keep',80+Math.round(Math.sin(now/220)*5),60-(f%2),kc);
+  // penendang: ancang-ancang, tendang, selebrasi
+  let px=54,py=92,pose='stand';
+  if(k){
+    px=lerp(54,71,ms/600);py=lerp(92,88,ms/600);
+    pose=ms<600?(f%2?'run':'stand'):'kick';
+    if(done){pose=goal?'cheer':'stand';if(goal&&!calm)py-=Math.abs(Math.sin(ms/130))*8;else if(!goal)py+=4;}
+  }
+  // bola: mengecil saat menjauh, meninggalkan jejak
+  let bx=80,by=94,size=7;
+  if(k&&ms>650){
+    const p=(ms-650)/400,tx=x(k.shot),ty=k.wide?6:y(k.shot);
+    bx=lerp(80,tx,p);by=lerp(94,ty,p);size=Math.round(lerp(7,4,p));
+    if(p<1)for(let i=1;i<4;i++)box(lerp(80,tx,p-i*.09)-1,lerp(94,ty,p-i*.09)-1,3,3,'#fff6');
+    else if(k.saved){const q=(ms-1050)/500;bx=lerp(tx,tx+(tx<80?-22:22),q);by=lerp(ty,78,q);}
+  }
+  box(bx-size/2,by-size/2,size,size,'#fff');box(bx-1,by-1,2,2,'#111');
+  sprite(c,pose,px,py,sc);
+  if(done){
+    const t1=k.wide?'MELAMBUNG!':k.saved?'SAVE!':'GOOOL!';
+    c.font='12px "Press Start 2P",monospace';c.textAlign='center';
+    c.fillStyle='#000';c.fillText(t1,82,48);c.fillStyle=f%2?'#fd0':'#fff';c.fillText(t1,80,46);
+  }
+  c.restore();
+  pk.raf=requestAnimationFrame(scene);
+}
 function readyPK(){
-  const shooting=pk.turn===0,keeper=shooting?1-pk.me:pk.me;
-  put('pkk',50,56);put('pkb',50,88);
-  $('pkk').style.background=pkColor(keeper);
-  $('pkk').innerHTML=logo(pkTeam(keeper));
-  scorePK();
+  const shooting=pk.turn===0;
+  pk.kick=null;pk.busy=false;scorePK();
   $('pkmsg').textContent=shooting?t('Your kick. Tap a spot in the goal.','Giliran menendang. Ketuk sasaran di gawang.'):t('You are the keeper. Tap where to dive.','Kamu jadi kiper. Ketuk arah lompatan.');
-  pk.busy=false;
+  cancelAnimationFrame(pk.raf);pk.raf=requestAnimationFrame(scene);
 }
 function kickPK(z){
   if(pk.busy||pk.over)return;
@@ -620,20 +689,22 @@ function kickPK(z){
   const shot=shooting?z:ai,dive=shooting?ai:z;
   const wide=shot<3&&Math.random()<.1;
   const saved=!wide&&shot%3===dive%3&&(shot===dive||Math.random()<.5);
-  const x=i=>23+(i%3)*27,y=i=>i<3?26:56;
-  put('pkk',x(dive),y(saved?shot:dive));
-  put('pkb',x(shot),wide?3:y(shot));
+  pk.kick={start:performance.now(),shot,dive,saved,wide};
   const side=shooting?pk.me:1-pk.me;
   pk.shots[side].push(!wide&&!saved);
-  scorePK();
-  $('pkmsg').textContent=wide?t('Over the bar!','Melambung di atas gawang!'):saved?t('Saved!','Ditepis kiper!'):t('GOAL!','GOL!');
+  $('pkmsg').textContent='…';
+  beep(180,.08,.6);
+  if(!wide&&!saved)[523,659,784,1047].forEach((n,i)=>beep(n,.12,1.1+i*.1));
+  else beep(110,.35,1.1);
   const [a,b]=pk.shots,ga=a.filter(Boolean).length,gb=b.filter(Boolean).length;
   const left=s=>Math.max(0,5-s.length);
   pk.over=ga>gb+left(b)||gb>ga+left(a)||(a.length>=5&&a.length===b.length&&ga!==gb);
   pk.wait=setTimeout(()=>{
+    scorePK();
+    $('pkmsg').textContent=wide?t('Over the bar!','Melambung di atas gawang!'):saved?t('Saved!','Ditepis kiper!'):t('GOAL!','GOL!');
     if(pk.over){const w=ga>gb?0:1;$('pkmsg').textContent=`${w===pk.me?t('You win!','Kamu menang!'):t('You lose.','Kamu kalah.')} ${pkTeam(w).team.shortDisplayName} ${Math.max(ga,gb)}–${Math.min(ga,gb)}`;return;}
     pk.turn=1-pk.turn;readyPK();
-  },1100);
+  },2400);
 }
 $('pk').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -642,7 +713,7 @@ $('pk').onclick=e=>{
   else if('again' in b.dataset)openPK(pk.m);
   else if('close' in b.dataset)$('pk').close();
 };
-$('pk').onclose=()=>clearTimeout(pk?.wait);
+$('pk').onclose=()=>{clearTimeout(pk?.wait);cancelAnimationFrame(pk?.raf);};
 $('detail').addEventListener('click',e=>{if(e.target.closest('[data-pk]'))openPK(matches.find(m=>m.id===openId));});
 $('q').oninput=render;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
