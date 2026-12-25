@@ -222,6 +222,7 @@ body{height:100dvh}main,main.tall{grid-template-rows:auto minmax(0,1fr)}
 @keyframes fly{from{transform:translate(-50vw,30vh) rotate(-720deg)}}
 @media(prefers-reduced-motion:reduce){.gbox,.gbox *{animation:none!important}}
 .ball{width:clamp(72px,18vw,120px);margin:0 auto 10px}.ball svg{display:block;width:100%}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -566,9 +567,6 @@ function celebrate(text){
   gRaf=requestAnimationFrame(step);
 }
 $('goal').onclick=()=>{$('goal').hidden=true;cancelAnimationFrame(gRaf);};
-const demo=()=>{if(location.hash==='#goal')celebrate('Chelsea 1-0 Arsenal (test)');};
-addEventListener('hashchange',demo);
-demo();
 $('q').oninput=render;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 render();
