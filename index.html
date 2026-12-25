@@ -277,6 +277,12 @@ select#leagues option:checked{background:#1f4fc4}
 /* satu tribun kosong di belakang lapangan */
 .pitch{transform-style:preserve-3d;position:relative}
 .stand{position:absolute;display:block;pointer-events:none;left:-14px;width:calc(100% + 28px);height:136px;bottom:calc(100% + 16px);transform-origin:bottom;transform:rotateX(-42deg);transition:opacity .3s;image-rendering:pixelated;box-shadow:0 0 0 3px #111a45}
+/* simulasi gerak pemain saat live */
+#p3 .pl{transition:left 1.2s linear,top 1.2s linear,transform .5s}
+#bl{position:absolute;transform:translate3d(-50%,-50%,4px);transition:left .9s,top .9s;pointer-events:none}
+#sim{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:3;background:#000a;color:#fff;padding:2px 8px;font-size:.7rem;white-space:nowrap;pointer-events:none}
+#rpt{position:absolute;left:8px;right:8px;bottom:70px;z-index:3;margin:0 auto;width:fit-content;max-width:calc(100% - 16px);background:#000c;color:#fff;padding:4px 8px;font-size:.72rem;text-align:center;pointer-events:none}
+@media(max-width:700px){#rp{position:absolute;left:0;bottom:calc(100% + 4px)}#sim{bottom:74px}#rpt{bottom:100px}}
 </style>
 </head>
 <body>
@@ -292,7 +298,9 @@ select#leagues option:checked{background:#1f4fc4}
 <div class="pitch" id="pitch"><svg viewBox="0 0 105 68"><path d="M2 2H103V66H2ZM52.5 2V66M2 14H18V54H2M103 14H87V54H103M2 25H8V43H2M103 25H97V43H103"/><circle cx="52.5" cy="34" r="9"/></svg><div id="p3"></div><canvas class="stand" width="320" height="76" aria-hidden="true"></canvas></div>
 <div class="cam" id="cam"><button data-c="l" aria-label="Putar kiri">⟲</button><button data-c="r" aria-label="Putar kanan">⟳</button><button data-c="t">Atas</button><button data-c="+" aria-label="Perbesar">+</button><button data-c="-" aria-label="Perkecil">−</button></div>
 <div class="board" id="board"></div>
-<div class="mode" id="mode"><button data-m="3d">3D</button><button data-m="xi"></button></div>
+<div class="mode" id="mode"><button data-m="3d">3D</button><button data-m="xi"></button><button id="rp" hidden></button></div>
+<p id="rpt" aria-live="polite" hidden></p>
+<div id="sim" hidden></div>
 <div id="squad" hidden></div>
 <div id="card" hidden></div>
 <div id="pop" role="dialog" aria-label="Mini game" hidden></div>
@@ -643,6 +651,7 @@ function drawSquad(){
   $('squad').innerHTML=players||`<p>${info?t('Lineups are not available yet. They usually appear shortly before kickoff.','Susunan pemain belum tersedia. Biasanya muncul menjelang kickoff.'):t('Loading…','Memuat…')}</p>`;
   document.querySelector('[data-m=xi]').textContent=t('Lineup','Formasi');
   document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  gerak();
 }
 $('mode').onclick=e=>{const v=e.target.dataset.m;if(v){mode=v;drawSquad();}};
 function renderDetail(){
@@ -684,7 +693,7 @@ async function loadDetail(){
   if(id===openId&&!info){info={};renderDetail();}
 }
 function show(id){
-  pkFin=null;pkHidden.delete(id);openId=id;info=null;tab='stats';$('card').hidden=true;page=0;$('detail').innerHTML='';tab='stats';render();loadDetail();
+  stopReplay();pkFin=null;pkHidden.delete(id);openId=id;info=null;tab='stats';$('card').hidden=true;page=0;$('detail').innerHTML='';tab='stats';render();loadDetail();
   if(innerWidth<=700)$('board').scrollIntoView({block:'end',behavior:'smooth'});
 }
 $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)show(b.dataset.id);};
@@ -770,7 +779,7 @@ let pk=null,pkFin=null;
 const pkHidden=new Set();
 function popPK(){
   const m=matches.find(x=>x.id===(pkFin??openId)),box=$('pop');
-  box.hidden=!m||m.state!=='post'||off(m)||pkHidden.has(m.id);
+  box.hidden=!m||m.state!=='post'||off(m)||pkHidden.has(m.id)||replay!=null;
   if(box.hidden)return;
   if(box.dataset.key===m.id+lang)return;
   box.dataset.key=m.id+lang;
@@ -979,6 +988,80 @@ function drawStand(){
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(!document.hidden){standTick++;drawStand();}},400);
 document.fonts?.ready.then(drawStand);
 $('q').oninput=render;
+// Simulasi gerak: perkiraan dari komentar ESPN, bukan posisi asli pemain
+let langkah=0;
+let replay=null,rpTimer;
+function posisiBola(m,akhir){
+  const list=info?.commentary||[];
+  for(let i=akhir??list.length-1;i>=0;i--){
+    const s=list[i].text||'';
+    if(/^Foul by/i.test(s))continue;
+    if(akhir!=null&&i===akhir&&/^Goal!/i.test(s)){   // saat replay, bola masuk gawang dulu
+      const tim=s.match(/\(([^)]+)\)/)?.[1];
+      if(tim)return {x:tim===m.home.team.displayName?98:2,y:50};
+    }
+    const h=s.indexOf(m.home.team.displayName),a=s.indexOf(m.away.team.displayName);
+    if(h<0&&a<0)continue;
+    const home=a<0||(h>=0&&h<a);
+    let x,y=50;
+    if(/^Goal!/i.test(s))x=50;               // kickoff ulang
+    else if(/^Corner/i.test(s)){x=98;y=i%2?4:96;}
+    else if(/penalty (conceded|saved|missed)|draws a foul in the penalty/i.test(s))x=89;
+    else if(/outside the box/i.test(s))x=75;
+    else if(/six yard box/i.test(s))x=95;
+    else if(/(centre|side) of the box/i.test(s)){x=87;y=/left side of the box/i.test(s)?30:/right side of the box/i.test(s)?70:50;}
+    else if(/attacking half/i.test(s))x=70;
+    else if(/defensive half/i.test(s))x=30;
+    else continue;
+    if(/on the left wing/i.test(s))y=15;
+    if(/on the right wing/i.test(s))y=85;
+    return home?{x,y}:{x:100-x,y:100-y};     // tim tamu menyerang ke kiri
+  }
+  return {x:50,y:50};
+}
+function gerak(){
+  const m=matches.find(x=>x.id===openId);
+  const pemain=document.querySelectorAll('#p3 .pl');
+  const bisa=!!m&&m.state==='post'&&!off(m)&&(info?.commentary||[]).length>0&&!!info?.rosters?.some(r=>r.roster?.some(p=>p.starter));
+  if(!bisa&&replay!=null)stopReplay();
+  $('rp').hidden=!bisa;
+  $('rp').textContent=replay==null?'▶ Replay':'■ Stop';
+  const c=replay==null?null:info.commentary[replay];
+  $('rpt').hidden=!c;
+  if(c)$('rpt').textContent=`${c.time?.displayValue||''} ${c.text||''}`.trim();
+  const aktif=!!m&&(replay!=null||(m.state==='in'&&!/HALFTIME/.test(m.name)))&&pemain.length>0;
+  $('sim').hidden=!aktif;
+  $('sim').textContent=t('Simulated movement, not real positions','Ilustrasi gerak, bukan posisi asli');
+  const b=aktif?posisiBola(m,replay??undefined):null;
+  pemain.forEach((el,i)=>{
+    el.dataset.d??=parseFloat(el.style.getPropertyValue('--d'));
+    el.dataset.l??=parseFloat(el.style.getPropertyValue('--l'));
+    let d=+el.dataset.d,l=+el.dataset.l;
+    if(aktif){
+      const kiper=d<=7||d>=93;
+      d=clamp(d+(b.x-50)*(kiper?.08:.55)+Math.sin(langkah+i*2.1)*(kiper?.5:2),3,97);
+      l=clamp(l+(b.y-l)*(kiper?.1:.2)+Math.cos(langkah*.8+i*1.3)*(kiper?.5:2.5),5,95);
+    }
+    el.style.setProperty('--d',d+'%');
+    el.style.setProperty('--l',l+'%');
+  });
+  let bola=$('bl');
+  if(!aktif){bola?.remove();return;}
+  if(!bola){$('p3').insertAdjacentHTML('beforeend','<i class="bola" id="bl"></i>');bola=$('bl');}
+  bola.style.left=b.x+'%';bola.style.top=b.y+'%';
+}
+setInterval(()=>{if(!document.hidden){langkah++;gerak();}},1200);
+function stopReplay(){clearInterval(rpTimer);replay=null;$('rpt').hidden=true;}
+$('rp').onclick=()=>{
+  if(replay!=null){stopReplay();drawSquad();popPK();return;}
+  replay=0;mode='3d';$('pop').hidden=true;$('card').hidden=true;
+  drawSquad();
+  rpTimer=setInterval(()=>{
+    if(document.hidden)return;
+    if(replay>=(info?.commentary||[]).length-1){stopReplay();drawSquad();popPK();return;}
+    replay++;gerak();
+  },2500);
+};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 render();
 refresh();
