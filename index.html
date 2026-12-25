@@ -268,6 +268,9 @@ select#leagues option:checked{background:#1f4fc4}
 #lang button{font-size:.62rem;padding:3px 7px;border-width:2px;box-shadow:2px 2px 0 #040a28}
 .pred{margin-bottom:10px;text-align:center}.pbar{display:flex;height:14px;border:2px solid #fff}
 .pleg{display:flex;justify-content:space-between;gap:6px;margin:6px 0}.pleg span{flex:1;padding-top:3px;font-size:.75rem}.pleg b{display:block;font-size:1rem}.pred small{opacity:.75}
+.frm{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line);font-size:.75rem;text-align:left}
+.frm>:last-child{text-align:right}
+.res{display:inline-block;width:18px;margin-left:3px;text-align:center;font-style:normal;color:#04123f}.r0{background:#2bf0b0}.r1{background:#c3c9d8}.r2{background:#ff6b6b}
 </style>
 </head>
 <body>
@@ -409,6 +412,43 @@ function legend(g,code){
   return `<div class="leg">${[...seen].map(([name,col])=>`<span><i class="zn" style="--z:${col}"></i>${name}</span>`).join('')}</div>`;
 }
 // perkiraan peluang: model Poisson dari rata-rata gol di klasemen + keunggulan kandang
+const seasons={},seasonTry={};
+// semua hasil liga musim ini, untuk performa 5 match terakhir
+async function loadSeason(code){
+  if(Date.now()-(seasonTry[code]||0)<(seasons[code]?3e5:3e4))return;
+  seasonTry[code]=Date.now();
+  const d=new Date(),y=d.getUTCMonth()>=6?d.getUTCFullYear():d.getUTCFullYear()-1;
+  try{
+    seasons[code]=(await get(code,y+'0701-'+ymd(0))).filter(ev=>ev.status.type.completed).map(ev=>{
+      const side=h=>ev.competitions[0].competitors.find(c=>c.homeAway===h),h=side('home'),a=side('away');
+      return {date:new Date(ev.date),h:h.team.id,a:a.team.id,hs:+h.score,as:+a.score,hn:h.team.abbreviation,an:a.team.abbreviation};
+    }).sort((x,y)=>y.date-x.date);
+    renderDetail();
+  }catch(e){}
+}
+function history(m){
+  loadSeason(m.code);
+  const games=seasons[m.code],H=m.home.team.id,A=m.away.team.id;
+  const wait=`<p class="empty">${games?t('No data.','Belum ada data.'):t('Loading…','Memuat…')}</p>`;
+  const form=c=>{
+    const id=c.team.id,list=(games||[]).filter(g=>g.h===id||g.a===id).slice(0,5);
+    const rows=list.map(g=>{
+      const home=g.h===id,f=home?g.hs:g.as,a=home?g.as:g.hs,r=f>a?0:f<a?2:1;
+      return `<i class="res r${r}" title="${esc(g.hn)} ${g.hs}-${g.as} ${esc(g.an)}">${[t('W','M'),t('D','S'),t('L','K')][r]}</i>`;
+    }).join('');
+    return `<div class="frm"><span>${esc(c.team.shortDisplayName)}</span><span>${rows||'-'}</span></div>`;
+  };
+  // head to head: dari detail pertandingan ESPN, cadangannya musim ini
+  const both=g=>(g.h===H&&g.a===A)||(g.h===A&&g.a===H);
+  let h2h=(info?.headToHeadGames||[]).flatMap(x=>x.events||[]).map(e=>({date:new Date(e.gameDate),h:String(e.homeTeamId),a:String(e.awayTeamId),hs:+e.homeTeamScore,as:+e.awayTeamScore})).filter(g=>both(g)&&!isNaN(g.hs+g.as));
+  if(!h2h.length)h2h=(games||[]).filter(both);
+  h2h=[...new Map(h2h.map(g=>[g.date.getTime(),g])).values()].sort((x,y)=>y.date-x.date).slice(0,5);
+  const ab=id=>esc(id===H?m.home.team.abbreviation:m.away.team.abbreviation);
+  const win=id=>h2h.filter(g=>(g.h===id?g.hs-g.as:g.as-g.hs)>0).length;
+  const list=h2h.length?`<p>${ab(H)} ${win(H)} ${t('wins','menang')}, ${t('draws','seri')} ${h2h.length-win(H)-win(A)}, ${ab(A)} ${win(A)} ${t('wins','menang')}</p>`+
+    h2h.map(g=>`<div class="frm"><span>${g.date.toLocaleDateString(loc(),{timeZone:TZ,day:'numeric',month:'short',year:'numeric'})}</span><b>${ab(g.h)} ${g.hs}-${g.as} ${ab(g.a)}</b></div>`).join(''):wait;
+  return `<h2>${t('Last 5 league matches (newest first)','5 match liga terakhir (terbaru di kiri)')}</h2>${games?form(m.home)+form(m.away):wait}<h2>${t('Head to head','Head to head')}</h2>${list}`;
+}
 function predict(m){
   loadTable(m.code);
   const all=(tables[m.code]||[]).flatMap(g=>g.standings.entries);
@@ -419,14 +459,22 @@ function predict(m){
   };
   const h=avg(m.home),a=avg(m.away);
   const head=`<h2>${t('Win prediction','Prediksi kemenangan')}</h2>`;
-  if(!h||!a)return `<div class="pred">${head}<p class="empty">${t('Not enough data yet.','Data belum cukup.')}</p></div>`;
+  if(!h||!a)return `<div class="pred">${head}<p class="empty">${t('Not enough data yet.','Data belum cukup.')}</p>${history(m)}</div>`;
   const pois=l=>{let p=Math.exp(-l);return Array.from({length:11},(_,k)=>k?p*=l/k:p);};
-  const ph=pois(Math.max(.2,(h.f+a.a)/2*1.12)),pa=pois(Math.max(.2,(a.f+h.a)/2*.9));
+  const xh=Math.max(.2,(h.f+a.a)/2*1.12),xa=Math.max(.2,(a.f+h.a)/2*.9),ph=pois(xh),pa=pois(xa);
   let w=0,d=0,l=0;
   ph.forEach((x,i)=>pa.forEach((y,j)=>{if(i>j)w+=x*y;else if(i<j)l+=x*y;else d+=x*y;}));
-  const sum=w+d+l,pw=Math.round(w/sum*100),pl=Math.round(l/sum*100),pd=100-pw-pl;
+  const sum=w+d+l,scores=ph.flatMap((x,i)=>pa.map((y,j)=>({s:i+'-'+j,p:x*y,n:i+j}))),pct=v=>Math.round(v*100)+'%';
+  const extra=[
+    [t('Likely scores','Skor paling mungkin'),[...scores].sort((a,b)=>b.p-a.p).slice(0,3).map(x=>`${x.s} (${pct(x.p)})`).join(', ')],
+    [t('Expected goals','Perkiraan gol'),`${xh.toFixed(1)} - ${xa.toFixed(1)}`],
+    [t('Over 2.5 goals','Lebih dari 2,5 gol'),pct(scores.filter(x=>x.n>2).reduce((v,x)=>v+x.p,0))],
+    [t('Both teams score','Kedua tim cetak gol'),pct((1-ph[0])*(1-pa[0]))],
+    [t('Clean sheet','Tidak kebobolan'),`${esc(m.home.team.abbreviation)} ${pct(pa[0])}, ${esc(m.away.team.abbreviation)} ${pct(ph[0])}`]
+  ].map(([k,v])=>`<div class="frm"><span>${k}</span><b>${v}</b></div>`).join('');
+  const pw=Math.round(w/sum*100),pl=Math.round(l/sum*100),pd=100-pw-pl;
   const items=[[m.home.team.shortDisplayName,pw,'#2bf0b0'],[t('Draw','Seri'),pd,'#8b93a8'],[m.away.team.shortDisplayName,pl,'#e8690b']];
-  return `<div class="pred">${head}<div class="pbar">${items.map(([,p,c])=>`<i style="width:${p}%;background:${c}"></i>`).join('')}</div><div class="pleg">${items.map(([n,p,c])=>`<span style="border-top:4px solid ${c}">${esc(n)}<b>${p}%</b></span>`).join('')}</div><small>${t('Estimate from goals in the league table. Injuries and recent form are not counted.','Perkiraan dari data gol di klasemen. Cedera dan performa terkini tidak dihitung.')}</small></div>`;
+  return `<div class="pred">${head}<div class="pbar">${items.map(([,p,c])=>`<i style="width:${p}%;background:${c}"></i>`).join('')}</div><div class="pleg">${items.map(([n,p,c])=>`<span style="border-top:4px solid ${c}">${esc(n)}<b>${p}%</b></span>`).join('')}</div>${extra}${history(m)}<small>${t('Estimate from goals in the league table. Injuries, head to head and recent form are not part of the percentages.','Perkiraan dari data gol di klasemen. Cedera, head to head, dan performa terkini tidak masuk hitungan persentase.')}</small></div>`;
 }
 function standings(q){
   return Object.keys(LEAGUES).filter(c=>league==='all'||c===league).map(code=>{
