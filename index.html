@@ -274,19 +274,9 @@ select#leagues option:checked{background:#1f4fc4}
 /* papan skor: kotak logo gelap dengan strip warna tim */
 .tv .cap{background:#152a78;border-bottom:6px solid var(--c);display:grid;place-items:center}
 .tv .cap img{background:none;border-radius:0;padding:4px;box-sizing:border-box;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
-/* tribun 3D: menempel di tepi lapangan sehingga ikut berputar */
+/* satu tribun kosong di belakang lapangan */
 .pitch{transform-style:preserve-3d;position:relative}
-.stand{position:absolute;display:block;pointer-events:none;transition:opacity .3s;--row:#0000 0 9px,#040a28 9px 14px;background:repeating-linear-gradient(var(--dir),var(--row)),radial-gradient(#e8903c 2px,#0000 2.5px) 0px 0px/17px 14px,radial-gradient(#f4f4f4 2px,#0000 2.5px) 6px 0px/23px 14px,radial-gradient(#ffd21f 2px,#0000 2.5px) 11px 0px/41px 14px,radial-gradient(#3f7bd8 2px,#0000 2.5px) 3px 7px/13px 14px,#1b2a6b}
-.stand::after{content:"";position:absolute;background:#e8690b;box-shadow:0 0 0 3px #fff}
-.stand.t,.stand.b{left:-24px;right:-24px;height:80px}
-.stand.l,.stand.r{top:-24px;bottom:-24px;width:80px}
-.stand.t{--dir:0deg;bottom:calc(100% + 22px);transform-origin:bottom;transform:rotateX(-42deg)}
-.stand.b{--dir:180deg;top:calc(100% + 22px);transform-origin:top;transform:rotateX(42deg)}
-.stand.l{--dir:270deg;right:calc(100% + 22px);transform-origin:right;transform:rotateY(42deg)}
-.stand.r{--dir:90deg;left:calc(100% + 22px);transform-origin:left;transform:rotateY(-42deg)}
-.stand.t::after{left:0;right:0;top:0;height:7px}.stand.b::after{left:0;right:0;bottom:0;height:7px}
-.stand.l::after{top:0;bottom:0;left:0;width:7px}.stand.r::after{top:0;bottom:0;right:0;width:7px}
-.court:not(.lineup){background:linear-gradient(#050b2b,#12235c 45%,#0d1d48)}
+.stand{position:absolute;display:block;pointer-events:none;left:-14px;width:calc(100% + 28px);height:136px;bottom:calc(100% + 16px);transform-origin:bottom;transform:rotateX(-42deg);transition:opacity .3s;image-rendering:pixelated;box-shadow:0 0 0 3px #111a45}
 </style>
 </head>
 <body>
@@ -299,7 +289,7 @@ select#leagues option:checked{background:#1f4fc4}
 <div id="list"></div>
 </aside>
 <section class="stage"><div class="court">
-<div class="pitch" id="pitch"><svg viewBox="0 0 105 68"><path d="M2 2H103V66H2ZM52.5 2V66M2 14H18V54H2M103 14H87V54H103M2 25H8V43H2M103 25H97V43H103"/><circle cx="52.5" cy="34" r="9"/></svg><div id="p3"></div><i class="stand t" aria-hidden="true"></i><i class="stand b" aria-hidden="true"></i><i class="stand l" aria-hidden="true"></i><i class="stand r" aria-hidden="true"></i></div>
+<div class="pitch" id="pitch"><svg viewBox="0 0 105 68"><path d="M2 2H103V66H2ZM52.5 2V66M2 14H18V54H2M103 14H87V54H103M2 25H8V43H2M103 25H97V43H103"/><circle cx="52.5" cy="34" r="9"/></svg><div id="p3"></div><canvas class="stand" width="320" height="76" aria-hidden="true"></canvas></div>
 <div class="cam" id="cam"><button data-c="l" aria-label="Putar kiri">⟲</button><button data-c="r" aria-label="Putar kanan">⟳</button><button data-c="t">Atas</button><button data-c="+" aria-label="Perbesar">+</button><button data-c="-" aria-label="Perkecil">−</button></div>
 <div class="board" id="board"></div>
 <div class="mode" id="mode"><button data-m="3d">3D</button><button data-m="xi"></button></div>
@@ -669,7 +659,7 @@ function renderDetail(){
   const make={stats:()=>stats(m),lineup:()=>{const x=lineup();return x&&`<div class="teams">${x}</div>`;},events,text:()=>[...(info.commentary||[])].reverse().map(c=>`<div class="line"><b>${esc(c.time?.displayValue)}</b><span>${esc(c.text)}</span></div>`).join('')};
   const tops=[...$('detail').querySelectorAll('.slide')].map(x=>x.scrollTop);
   $('detail').innerHTML=`<nav>${Object.entries(names).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${v}</button>`).join('')}</nav><div class="slider">${Object.keys(names).map(k=>`<div class="slide">${(info&&make[k]())||empty}</div>`).join('')}</div>`;
-  popPK();
+  popPK();drawStand();
   if(m.state==='pre'&&!off(m))$('detail').insertAdjacentHTML('afterbegin',predict(m));
   const sl=$('detail').querySelector('.slider'),keys=Object.keys(names);
   sl.querySelectorAll('.slide').forEach((x,i)=>x.scrollTop=tops[i]||0);
@@ -710,11 +700,9 @@ $('cam').onclick=e=>{
   if(c==='+')cam.s=Math.min(1.4,cam.s+.1);if(c==='-')cam.s=Math.max(.7,cam.s-.1);
   paint();
 };
-function paint(){const st=$('pitch').style;st.setProperty('--x',cam.x+'deg');st.setProperty('--z',cam.z+'deg');st.setProperty('--s',cam.s);stands();}
-function stands(){
-  const r=cam.z*Math.PI/180,near={t:-Math.cos(r),b:Math.cos(r),l:-Math.sin(r),r:Math.sin(r)};
-  for(const k in near)document.querySelector('.stand.'+k).style.opacity=near[k]>.35?0:1;
-}
+function paint(){const st=$('pitch').style;st.setProperty('--x',cam.x+'deg');st.setProperty('--z',cam.z+'deg');st.setProperty('--s',cam.s);standFade();}
+// tribun memudar saat berputar ke sisi kamera agar lapangan tidak tertutup
+function standFade(){document.querySelector('.stand').style.opacity=-Math.cos(cam.z*Math.PI/180)>.35?0:1;}
 const pts=new Map(),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));let gap=0;
 const pitch=$('pitch');let tap=null;
 $('card').onclick=e=>{if(e.target.dataset.x!==undefined)$('card').hidden=true;};
@@ -754,6 +742,7 @@ let gRaf,gEnd;
 function celebrate(text){
   const box=$('goal'),cv=$('fx'),c=cv.getContext('2d');
   cancelAnimationFrame(gRaf);clearTimeout(gEnd);
+  standGoal=Date.now()+5000;
   box.hidden=true;void box.offsetWidth;box.hidden=false;
   $('gtext').textContent=text;
   gEnd=setTimeout(()=>{box.hidden=true;cancelAnimationFrame(gRaf);},5000);
@@ -955,7 +944,40 @@ $('pk').onclick=e=>{
   else if('close' in b.dataset)$('pk').close();
 };
 $('pk').onclose=()=>{clearTimeout(pk?.wait);cancelAnimationFrame(pk?.raf);};
-stands();
+standFade();
+// tribun piksel: penonton dua tingkat, papan skor, dan papan iklan berjalan
+let standGoal=0,standTick=0;
+function drawStand(){
+  const c=document.querySelector('.stand').getContext('2d'),box=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h);};
+  const m=matches.find(x=>x.id===openId),kit=(side,d)=>{const k=m?.[side]?.team.color;return /^[0-9a-f]{6}$/i.test(k||'')?'#'+k:d;};
+  const colors=[kit('home','#b8363f'),kit('away','#3a56a8')],goal=Date.now()<standGoal,f=standTick;
+  box(0,0,320,76,'#9a9892');
+  for(const top of [0,28]){
+    box(0,top+20,320,5,'#86847f');box(0,top+25,320,3,'#6d6b67');
+    for(let i=0;i<34;i++){
+      const x=3+i*9+(i/8|0)*2,col=colors[x<160?0:1],n=i*7+top;
+      box(x,top+12,8,9,col);box(x,top+19,8,2,'#0004');          // kursi
+      if(n%9===4)continue;                                      // kursi kosong
+      const up=(goal?(i+f)%2:(n+f)%11===0)?2:0;
+      box(x+1,top+11-up,6,7,col);box(x+1,top+11-up,6,1,'#fff5'); // badan
+      box(x+2,top+6-up,4,5,['#f1c29a','#c68a5e','#8d5a3b'][n%3]);
+      box(x+2,top+5-up,4,2,['#2b1a12','#8a4f24','#e0b04a','#1b1b22'][n%4]);
+      box(x+3,top+8-up,1,1,'#222');box(x+5,top+8-up,1,1,'#222');
+      if(goal||n%13===1){box(x+7,top+3-up,1,10,'#ddd');box(x+8,top+3-up,3,3,n%2?'#fff':col);} // bendera
+    }
+  }
+  for(let x=0;x<320;x+=32){box(x,57,31,9,'#aaa8a2');box(x+31,57,1,9,'#6d6b67');}
+  box(120,31,3,30,'#4a4a58');box(197,31,3,30,'#4a4a58');
+  box(108,0,104,34,'#4a4a58');box(111,3,98,28,'#14141c');
+  c.textAlign='center';c.textBaseline='middle';c.font='8px "Press Start 2P",monospace';c.fillStyle=goal&&f%2?'#fff':'#ffc45c';
+  c.fillText(goal?'GOAL!':m&&m.state!=='pre'?`${m.home.score}-${m.away.score}`:'MATCH DAY',160,18,94);
+  box(0,65,320,11,'#1c1c28');
+  c.textAlign='left';
+  const ads=['MATCH DAY','GOAL!','WELCOME','LIVE SKOR'];
+  for(let i=0;i<7;i++){c.fillStyle=['#ffa53a','#5fd068','#6f9bff','#ff6b6b'][i%4];c.fillText(ads[i%4],i*92-(f*4)%368,71);}
+}
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(!document.hidden){standTick++;drawStand();}},400);
+document.fonts?.ready.then(drawStand);
 $('q').oninput=render;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 render();
