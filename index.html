@@ -293,7 +293,7 @@ const ymd=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10).replace(/-/g
 async function get(code,dates){
   for(const host of HOSTS){
     try{
-      const r=await fetch(`${host}/apis/site/v2/sports/soccer/${code}/scoreboard?dates=${dates}&limit=100`);
+      const r=await fetch(`${host}/apis/site/v2/sports/soccer/${code}/scoreboard?dates=${dates}&limit=300`,{cache:'no-store'});
       if(r.ok)return (await r.json()).events||[];
     }catch(e){}
   }
@@ -301,7 +301,7 @@ async function get(code,dates){
 }
 async function loadLeague(code){
   let events;
-  try{events=await get(code,ymd(-7)+'-'+ymd(21));}
+  try{events=await get(code,ymd(-7)+'-'+ymd(45));}
   catch(e){
     // cadangan jika rentang tanggal ditolak: ambil per hari
     const days=await Promise.allSettled(Array.from({length:12},(_,i)=>get(code,ymd(i-4))));
@@ -331,12 +331,12 @@ async function refresh(){
   const jam=new Date().toLocaleTimeString(loc(),{timeZone:TZ});
   $('status').textContent=failed.length
     ?t('Could not load: ','Gagal memuat: ')+failed.map(c=>LEAGUES[c][0]).join(', ')+t('. Retrying automatically.','. Dicoba lagi otomatis.')
-    :`${t('Updated','Diperbarui')} ${jam} WIB, ${t('refreshes every','otomatis setiap')} ${live?t('15 seconds','15 detik'):t('60 seconds','60 detik')}.`;
+    :`${t('Updated','Diperbarui')} ${jam} WIB, ${t('refreshes every','otomatis setiap')} ${live?t('10 seconds','10 detik'):t('60 seconds','60 detik')}.`;
   render();
   const fin=matches.find(m=>was.get(m.id)==='in'&&m.state==='post'&&!off(m));
   if(fin){pkFin=fin.id;pkHidden.delete(fin.id);}
   if(openId){renderDetail();loadDetail();}
-  timer=setTimeout(refresh,live?15000:60000);
+  timer=setTimeout(refresh,live?10000:60000);
 }
 function nav(el,items,current,pick){
   el.innerHTML=Object.entries(items).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===current}">${v}</button>`).join('');
@@ -419,13 +419,17 @@ function render(){
     const pick=matches.find(m=>m.state==='in')||matches.filter(m=>m.state==='post'&&!off(m)).sort((a,b)=>b.date-a.date)[0]||matches[0];
     openId=pick?pick.id:null;info=null;
   }
-  let day='';
   if(view==='table'){$('list').innerHTML=standings(q);renderDetail();return;}
-  $('list').innerHTML=rows.map(m=>{
+  const byDate=list=>{let day='';return list.map(m=>{
     const d=m.date.toLocaleDateString(loc(),{timeZone:TZ,weekday:'long',day:'numeric',month:'short'});
     const head=d!==day?`<h2>${day=d}</h2>`:'';
     return head+row(m);
-  }).join('')||`<p class="empty">${t('No matches for this selection.','Tidak ada pertandingan untuk pilihan ini.')}</p>`;
+  }).join('');};
+  const none=`<p class="empty">${t('No matches for this selection.','Tidak ada pertandingan untuk pilihan ini.')}</p>`;
+  // "Semua liga": tampilkan per liga agar liga yang sedang libur tidak tenggelam
+  $('list').innerHTML=league==='all'&&view!=='live'
+    ?Object.keys(LEAGUES).map(code=>`<h2>🏆 ${LEAGUES[code][0]}</h2>`+(byDate(rows.filter(m=>m.code===code).slice(0,10))||none)).join('')
+    :byDate(rows)||none;
   renderDetail();
 }
 const GROUPS=[
