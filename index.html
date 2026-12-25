@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skor Malam: live score dan jadwal bola</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#d9dbd6;--shell:#eef0ec;--card:#fff;--ink:#1d211a;--mute:#7b8075;--line:#e1e4dc;--olive:#5f7a2e;--soft:#dde5cc;--blue:#3d63c9}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10130d;--shell:#1a1e16;--card:#242a1f;--ink:#eff3e8;--mute:#9da493;--line:#353d2d;--olive:#91ad52;--soft:#313b24;--blue:#7d9cf0}}
@@ -163,6 +163,31 @@ aside button,#detail nav button,.pager button,.mode button,.cam button{font-size
 select,#q{font:400 .75rem Poppins,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:6px 8px;margin:0;width:100%}
 #q{margin-bottom:6px}#status{font-size:.65rem;margin:2px 0 6px}
 h4{margin:10px 0 2px;color:#ffc933}.line{justify-content:space-between}.slide small{color:var(--mute)}
+
+:root{color-scheme:dark;--bg:#08123f;--shell:#0d1d5c;--card:#152a78;--ink:#fff;--mute:#a9d8ff;--line:#2f86d8;--olive:#2bf0b0;--soft:#1f3fa8}
+*{border-radius:0!important}
+body,button,input,select,.mid,.stat b,.gauge b{font-family:'Pixelify Sans',monospace}
+body{background:radial-gradient(#0a2bd0 35%,#0000 37%) 0 0/8px 8px,#1fd8c0}
+h1,h2,h3,h4,.tv,#card h3{font-family:'Press Start 2P',monospace;line-height:1.5}
+h1{font-size:.9rem;color:#fff;text-shadow:3px 3px 0 #e8690b}h2{font-size:.65rem;color:#2bf0b0}h3{font-size:.7rem}h4{font-size:.55rem;color:#ffb347}
+main{border:4px solid #fff;box-shadow:0 0 0 4px #08123f}
+.card,.row{border:3px solid var(--line);box-shadow:4px 4px 0 #040a28}
+button,select,#q{border:2px solid #fff;box-shadow:3px 3px 0 #040a28}button:active{transform:translate(3px,3px);box-shadow:none}
+button[aria-pressed=true]{background:#e8690b;border-color:#fff;color:#fff}.row.on{border-color:#2bf0b0}
+.court{border:4px solid #fff;background:linear-gradient(#0000 30%,#0d2a5c 52%),radial-gradient(#e8903c 30%,#0000 32%) 0 0/13px 17px,radial-gradient(#f4f4f4 26%,#0000 28%) 5px 7px/19px 13px,radial-gradient(#2f86d8 40%,#0000 42%) 3px 2px/11px 11px,#0d2a5c}
+.court.lineup{background:#0d2a5c}
+.pitch{border:8px solid #1b56c9;box-shadow:0 0 0 4px #fff,0 16px 0 4px #040a28;background:repeating-conic-gradient(#0000 0 25%,#0000001a 0 50%) 0 0/8px 8px,repeating-linear-gradient(90deg,#3f9b14 0 10%,#2f8410 10% 20%)}
+.pitch>svg{stroke:#fff;stroke-width:1;shape-rendering:crispEdges}
+#squad{background:repeating-conic-gradient(#0000 0 25%,#0000001a 0 50%) 0 0/8px 8px,repeating-linear-gradient(90deg,#3f9b14 0 10%,#2f8410 10% 20%)}
+.fig svg,.shot svg{image-rendering:pixelated}.pl{font-weight:700;text-shadow:1px 1px 0 #000}
+.tv{font-size:14px;letter-spacing:0;filter:drop-shadow(4px 4px 0 #040a28)}.sc{background:#1246c4;color:#fff;font-size:16px}.tm{background:#e8690b;color:#fff;font-size:12px}.nm{background:#fff;color:#0d1d5c}
+.gauge{background:linear-gradient(0deg,var(--c) calc(var(--v)*1%),#08123f 0);border:4px solid #fff;box-shadow:4px 4px 0 #040a28}.gauge b{font-size:1.4rem;color:#fff;text-shadow:2px 2px 0 #000,-1px -1px 0 #000}
+.gauge.h{--c:#e8690b}.gauge.a{--c:#1fb894}
+.bars i{height:9px}.bars b{background:#e8690b}.bars i:last-child b{background:#2bf0b0}
+.dots i.on{background:#e8690b}#card{background:#152a78;color:#fff;border:4px solid #fff;box-shadow:8px 8px 0 #040a28}#card h3{font-size:.7rem}
+footer{background:#08123f;color:#fff;padding:4px 8px}h1{text-shadow:2px 2px 0 #e8690b}
+.filters{grid-template-columns:1fr}
+#p3 .fig{width:34px}@media(max-width:700px){#p3 .fig{width:21px}}
 </style>
 </head>
 <body>
@@ -338,7 +363,20 @@ function kitOf(home,keeper){
   if(!home&&near(main,h)){[main,alt]=[alt,main];if(near(main,h))main=light(h)?'#222222':'#ffffff';}
   return [main,alt];
 }
-const figure=([c,d],n)=>`<svg viewBox="0 0 40 70" aria-hidden="true"><ellipse cx="20" cy="67" rx="13" ry="3" fill="#0005"/><path d="M14 44h5v20h-5zM21 44h5v20h-5z" fill="#c98e68"/><path d="M14 53h5v11h-5zM21 53h5v11h-5z" fill="${c}"/><path d="M12 63h7v4h-7zM21 63h7v4h-7z" fill="#111"/><path d="M13 36h14l1 12h-7l-1-6-1 6h-7z" fill="${d}" stroke="#0004"/><path d="M5 22l4-2 2 20-4 1zM35 22l-4-2-2 20 4 1z" fill="#c98e68"/><path d="M13 15l-7 4-2 9 7 2 2-4v12h14V26l2 4 7-2-2-9-7-4q-7 5-14 0z" fill="${c}" stroke="${d}" stroke-width="1.2"/><circle cx="20" cy="9" r="7" fill="#c98e68"/><path d="M13 9q0-9 7-8 8 0 7 8-3-5-7-4-4-1-7 4z" fill="#2a1a12"/><text x="20" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="${light(c)?'#111':'#fff'}">${esc(n)}</text></svg>`;
+const figure=([c,d],n)=>{
+  const hair=['#3a1d0b','#140d0a','#8a4b12','#d9a441'][(+n||0)%4],k='#111322',f='#e8903c',g='#b8621f';
+  const R=(col,...r)=>r.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}"/>`).join('');
+  return `<svg viewBox="0 0 16 27" shape-rendering="crispEdges" aria-hidden="true">${
+    R('#0006',[3,25,11,2])+
+    R(k,[4,0,8,1],[3,1,10,7],[2,8,12,9],[1,10,14,5],[3,17,10,4],[3,21,4,5],[9,21,4,5])+
+    R(hair,[5,1,6,2],[4,2,8,2],[4,4,1,2],[11,4,1,2])+
+    R(f,[5,4,6,4],[2,13,2,3],[12,13,2,3],[4,20,2,2],[10,20,2,2])+
+    R(g,[10,4,1,4],[6,8,4,1])+R(k,[6,5,1,1],[9,5,1,1])+
+    R(c,[3,9,10,8],[2,10,12,3])+R(d,[6,9,4,1],[2,12,2,1],[12,12,2,1])+
+    R(d,[4,17,8,3])+R(k,[7,19,2,1])+
+    R('#f4f4f4',[4,22,2,2],[10,22,2,2])+R(c,[4,22,2,1],[10,22,2,1])+
+    R(k,[3,24,3,2],[10,24,3,2])}<text x="8" y="15.6" text-anchor="middle" font-size="5" font-weight="700" font-family="Pixelify Sans,monospace" fill="${light(c)?'#111':'#fff'}">${esc(n)}</text></svg>`;
+};
 function openPlayer(el){
   const p=el&&people[el.dataset.p];if(!p)return;
   $('card').innerHTML=`<button data-x aria-label="${t('Close','Tutup')}">✕</button><div class="shot">${figure(p.kit,p.num)}<img src="${esc(p.photo)}" alt="${esc(p.name)}" onload="this.parentNode.classList.add('has')" onerror="this.remove()"></div><h3>${esc(p.name)}</h3><p>#${esc(p.num)} · ${esc(p.pos)}<br>${esc(p.club)} ${p.marks}</p>`;
