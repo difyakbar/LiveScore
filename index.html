@@ -236,6 +236,9 @@ body{height:100dvh}main,main.tall{grid-template-rows:auto minmax(0,1fr)}
 #pop{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(260px,86%);background:#152a78;color:#fff;border:4px solid #fff;box-shadow:8px 8px 0 #040a28;padding:14px;text-align:center}
 #pop p{margin:4px 0 10px}#pop .pkbtn{background:#e8690b;margin:0}
 #pop .x{position:absolute;top:4px;right:4px;padding:2px 9px;background:#fff;color:#152a78}
+.tbl{width:100%;border-collapse:collapse;font-size:.75rem;margin-bottom:12px}
+.tbl th,.tbl td{padding:4px 2px;text-align:center;border-bottom:1px solid var(--line)}
+.tbl .tm{text-align:left;width:100%}.tbl img{width:16px;height:16px;vertical-align:middle;margin-right:4px}
 </style>
 </head>
 <body>
@@ -263,7 +266,7 @@ body{height:100dvh}main,main.tall{grid-template-rows:auto minmax(0,1fr)}
 <footer>Waktu dalam WIB. Data dari endpoint publik ESPN (tidak resmi).</footer>
 <script>
 const LEAGUES={'eng.1':['Premier League','--epl'],'ita.1':['Serie A','--ita'],'ger.1':['Bundesliga','--ger'],'uefa.champions':['Champions League','--ucl']};
-const views=()=>({live:'Live',next:t('Fixtures','Jadwal'),done:t('Results','Hasil')});
+const views=()=>({live:'Live',next:t('Fixtures','Jadwal'),done:t('Results','Hasil'),table:t('Table','Klasemen')});
 const HOSTS=['https://site.api.espn.com','https://site.web.api.espn.com'];
 const TZ='Asia/Jakarta';
 let lang='en';
@@ -333,6 +336,37 @@ const skor=m=>m.state==='pre'||off(m)?'vs':esc(m.home.score)+' : '+esc(m.away.sc
 const label=m=>/POSTPONED/.test(m.name)?t('Postponed','Ditunda'):/CANCELED/.test(m.name)?t('Canceled','Batal'):m.state==='pre'?jam(m.date):m.state==='post'?t('Full time','Selesai'):/HALFTIME/.test(m.name)?t('Half time','Turun minum'):esc(m.clock);
 const duel=m=>`<div class="duel"><div>${logo(m.home)}${esc(m.home.team.displayName)}</div><div><div class="big">${skor(m)}</div><span class="pill">${label(m)}</span></div><div>${logo(m.away)}${esc(m.away.team.displayName)}</div></div>`;
 const row=m=>`<button class="row ${m.id===openId?'on':''}" data-id="${m.id}"><span>${esc(m.home.team.shortDisplayName)}</span>${logo(m.home)}<span class="mid">${m.state==='pre'?label(m):skor(m)}<small>${m.state==='pre'?LEAGUES[m.code][0]:label(m)}</small></span>${logo(m.away)}<span>${esc(m.away.team.shortDisplayName)}</span></button>`;
+const tables={},tried={};
+async function loadTable(code){
+  if(Date.now()-(tried[code]||0)<(tables[code]?3e5:3e4))return;
+  tried[code]=Date.now();
+  for(const host of HOSTS){
+    try{
+      const r=await fetch(`${host}/apis/v2/sports/soccer/${code}/standings`);
+      if(!r.ok)continue;
+      const d=await r.json();
+      const groups=(d.children||[d]).filter(g=>g.standings?.entries?.length);
+      if(groups.length){tables[code]=groups;break;}
+    }catch(e){}
+  }
+  tables[code]??=null;
+  if(view==='table')render();
+}
+function standings(q){
+  return Object.keys(LEAGUES).filter(c=>league==='all'||c===league).map(code=>{
+    loadTable(code);
+    const head=`<h2>${LEAGUES[code][0]}</h2>`,groups=tables[code];
+    if(!groups)return head+`<p class="empty">${groups===null?t('Table not available yet. Retrying automatically.','Klasemen belum tersedia. Dicoba lagi otomatis.'):t('Loading table…','Memuat klasemen…')}</p>`;
+    return head+groups.map(g=>{
+      const val=(e,n)=>e.stats.find(x=>x.name===n);
+      const rows=[...g.standings.entries].sort((a,b)=>(val(a,'rank')?.value??0)-(val(b,'rank')?.value??0))
+        .map((e,i)=>({e,i})).filter(({e})=>e.team.displayName.toLowerCase().includes(q));
+      if(!rows.length)return '';
+      return `<table class="tbl"><tr><th>#</th><th class="tm">${t('Team','Tim')}</th>${[t('P','M'),t('W','Mn'),t('D','S'),t('L','K'),t('GD','SG'),t('Pts','Poin')].map(h=>`<th>${h}</th>`).join('')}</tr>`+
+        rows.map(({e,i})=>`<tr><td>${i+1}</td><td class="tm">${e.team.logos?.[0]?`<img src="${esc(e.team.logos[0].href)}" alt="">`:''}${esc(e.team.shortDisplayName||e.team.displayName)}</td>${['gamesPlayed','wins','ties','losses','pointDifferential','points'].map(n=>`<td>${n==='points'?'<b>':''}${esc(val(e,n)?.displayValue??'-')}${n==='points'?'</b>':''}</td>`).join('')}</tr>`).join('')+'</table>';
+    }).join('');
+  }).join('');
+}
 function render(){
   const opts=Object.entries({all:t('All leagues','Semua liga'),...Object.fromEntries(Object.entries(LEAGUES).map(([k,v])=>[k,v[0]]))}).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
   if($('leagues').dataset.lang!==lang){$('leagues').innerHTML=opts;$('leagues').dataset.lang=lang;}
@@ -346,6 +380,7 @@ function render(){
     openId=pick?pick.id:null;info=null;
   }
   let day='';
+  if(view==='table'){$('list').innerHTML=standings(q);renderDetail();return;}
   $('list').innerHTML=rows.map(m=>{
     const d=m.date.toLocaleDateString(loc(),{timeZone:TZ,weekday:'long',day:'numeric',month:'short'});
     const head=d!==day?`<h2>${day=d}</h2>`:'';
