@@ -290,7 +290,6 @@ select#leagues option:checked{background:#1f4fc4}
 #kej{position:absolute;left:50%;top:128px;transform:translateX(-50%);z-index:5;margin:0;width:max-content;max-width:90%;background:#152a78;color:#fff;border:4px solid #fff;box-shadow:6px 6px 0 #040a28;padding:8px 12px;text-align:center;font-weight:700;pointer-events:none}
 #p3 .pl.hantu{pointer-events:none;z-index:2}
 #p3 .pl.wasit .fig{width:44px}@media(max-width:700px){#p3 .pl.wasit .fig{width:29px}#kej{top:120px}}
-.krt{position:absolute;right:-9px;top:-14px;width:11px;height:16px;border:2px solid #111322;opacity:0}
 </style>
 </head>
 <body>
@@ -973,6 +972,16 @@ $('pk').onclose=()=>{clearTimeout(pk?.wait);cancelAnimationFrame(pk?.raf);};
 standFade();
 // tribun piksel: penonton dua tingkat, papan skor, dan papan iklan berjalan
 let standGoal=0,standTick=0;
+// ===== EDIT TEKS IKLAN BERJALAN DI SINI =====
+// satu teks per tanda kutip, pisahkan dengan koma; jumlah dan panjangnya bebas
+const IKLAN=[
+  'MATCH DAY',
+  'GOAL!',
+  'WELCOME',
+  'LIVE SKOR',
+];
+const JARAK_IKLAN=28; // jarak antar teks (piksel kanvas), sama untuk semua
+// ============================================
 function drawStand(){
   const c=document.querySelector('.stand').getContext('2d'),box=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h);};
   const m=matches.find(x=>x.id===openId),kit=(side,d)=>{const k=m?.[side]?.team.color;return /^[0-9a-f]{6}$/i.test(k||'')?'#'+k:d;};
@@ -999,11 +1008,15 @@ function drawStand(){
   c.fillText(goal?'GOAL!':m&&m.state!=='pre'?(skorReplay(m)?.join('-')??`${m.home.score}-${m.away.score}`):'MATCH DAY',160,18,94);
   box(0,65,320,11,'#1c1c28');
   c.textAlign='left';
-  const ads=['YOUR ADS!','MATCH DAY!','WELCOME','LIVE SKOR'];
-  for(let i=0;i<7;i++){c.fillStyle=['#ffa53a','#5fd068','#6f9bff','#ff6b6b'][i%4];c.fillText(ads[i%4],i*92-(f*4)%368,71);}
+  const ads=IKLAN.map(a=>String(a).trim()).filter(Boolean);
+  const lebar=ads.map(a=>Math.round(c.measureText(a).width)+JARAK_IKLAN),total=lebar.reduce((a,b)=>a+b,0);
+  for(let x=-((f*4)%total),i=0;ads.length&&x<320;x+=lebar[i%ads.length],i++){
+    c.fillStyle=['#ffa53a','#5fd068','#6f9bff','#ff6b6b'][(i%ads.length)%4];c.fillText(ads[i%ads.length],x,71);
+  }
 }
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(!document.hidden){standTick++;drawStand();}},400);
 document.fonts?.ready.then(drawStand);
+
 $('q').oninput=render;
 // Simulasi gerak: perkiraan dari komentar ESPN, bukan posisi asli pemain
 let langkah=0;
@@ -1051,6 +1064,22 @@ function sosok(isi){
   setTimeout(()=>el.remove(),3000);
   return el;
 }
+// wasit berbaju putih belang hitam, tangan kanan terangkat sambil memegang kartu
+function sosokWasit(warna){
+  const k='#111322',f='#e8903c',w='#f4f4f4';
+  const R=(col,...r)=>r.map(([x,y,a,b])=>`<rect x="${x}" y="${y}" width="${a}" height="${b}" fill="${col}"/>`).join('');
+  return `<svg viewBox="0 -9 16 36" shape-rendering="crispEdges" aria-hidden="true">${
+    R('#0006',[3,25,11,2])+
+    R(k,[4,0,8,1],[3,1,10,7],[2,8,12,9],[1,10,3,7],[3,17,10,4],[3,21,4,5],[9,21,4,5])+
+    R('#3a1d0b',[5,1,6,2],[4,2,8,2],[4,4,1,2],[11,4,1,2])+
+    R(f,[5,4,6,4],[2,13,2,3],[4,20,2,2],[10,20,2,2])+R(k,[6,5,1,1],[9,5,1,1],[6,8,4,1])+
+    R(w,[3,9,10,8],[2,10,2,3],[12,10,1,3])+R(k,[4,9,1,8],[7,9,2,8],[11,9,1,8],[2,11,2,1])+
+    R(k,[4,17,8,3])+R(w,[4,22,2,2],[10,22,2,2])+R(k,[4,23,2,1],[10,23,2,1],[3,24,3,2],[10,24,3,2])
+  }<g class="turun">${R(k,[12,10,3,7])+R(w,[12,10,2,3])+R(k,[12,11,2,1])+R(f,[12,13,2,3])}</g><g class="naik" style="opacity:0">${
+    R(k,[11,0,5,12])+R(w,[12,4,3,8])+R(k,[12,5,3,1],[12,7,3,1],[12,9,3,1])+R(f,[12,1,3,3])+
+    R(k,[10,-9,7,11])+R(warna,[11,-8,5,9])
+  }</g></svg>`;
+}
 function kejadian(s){
   const m=matches.find(x=>x.id===openId);
   if(!m||mode!=='3d')return;
@@ -1077,7 +1106,7 @@ function kejadian(s){
   if(!kena)return;
   const x=parseFloat(kena.style.getPropertyValue('--d')),y=Math.min(96,parseFloat(kena.style.getPropertyValue('--l'))+7)+'%';
   const dekat=(x>50?x-6:x+6)+'%';
-  const wasit=sosok(`<div class="fig">${figure(['#16181f','#ffe14d'],'')}<b class="krt" style="background:${merah?'#ff2b2b':'#ffd21f'}"></b></div><span>${t('Referee','Wasit')}</span>`);
+  const wasit=sosok(`<div class="fig">${sosokWasit(merah?'#ff2b2b':'#ffd21f')}</div><span>${t('Referee','Wasit')}</span>`);
   wasit.classList.add('wasit');wasit.style.setProperty('--d',dekat);wasit.style.setProperty('--l',y);
   // pemain di sekitar menyingkir supaya wasit dan kartunya terlihat
   const wx=parseFloat(dekat),wy=parseFloat(y);
@@ -1086,10 +1115,12 @@ function kejadian(s){
     const d=parseFloat(el.style.getPropertyValue('--d')),l=parseFloat(el.style.getPropertyValue('--l'));
     if(Math.abs(d-wx)<11&&l>wy-12&&l<wy+28)el.style.setProperty('--d',clamp(wx+(d<wx?-13:13),3,97)+'%');
   });
-  const kartu=wasit.querySelector('.krt');
-  if(tenang()){kartu.style.opacity=1;return;}
+  const turun=wasit.querySelector('.turun'),naik=wasit.querySelector('.naik');
+  if(tenang()){turun.style.opacity=0;naik.style.opacity=1;return;}
   wasit.animate([{left:'50%',top:'100%'},{left:dekat,top:y,offset:.3},{left:dekat,top:y}],{duration:2800,fill:'forwards'});
-  kartu.animate([{opacity:0,transform:'translateY(14px) scale(.5)'},{opacity:1,transform:'translateY(0) scale(1.5)',offset:.25},{opacity:1,transform:'none'}],{delay:850,duration:700,fill:'forwards'});
+  // setelah sampai, tangan diangkat ke atas bersama kartu
+  turun.animate([{opacity:1},{opacity:0}],{delay:850,duration:1,fill:'forwards'});
+  naik.animate([{opacity:1,transform:'translateY(9px)'},{opacity:1,transform:'translateY(-1px)',offset:.7},{opacity:1,transform:'none'}],{delay:850,duration:450,fill:'forwards'});
 }
 const bisaReplay=m=>!!m&&m.id===openId&&m.state==='post'&&!off(m)&&(info?.commentary||[]).length>0&&!!info?.rosters?.some(r=>r.roster?.some(p=>p.starter));
 // bola 3D piksel: bola bercorak 12 bidang hitam yang diputar dan diberi bayangan
